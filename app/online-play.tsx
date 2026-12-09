@@ -1,15 +1,16 @@
+
 /**
  * Online Play Screen - Simplified for Private Rooms
- * 
+ *
  * Clean separation:
  * - useSocketConnection: connection lifecycle
  * - useRoom: room lifecycle (create/join/leave)
  * - useGameState: game state (game-start, game-update)
  */
 
-import React, { useEffect } from 'react';
-import { 
-  StyleSheet, 
+import React, { useEffect, useState, useCallback } from 'react';
+import {
+  StyleSheet,
   BackHandler,
   Clipboard,
   Alert,
@@ -38,6 +39,13 @@ export default function OnlinePlayScreen() {
   const roomCodeParam = params.roomCode || null;
   const modeConfig = MODE_CONFIG[mode];
 
+  // Server action error state
+  const [error, setError] = useState<string | null>(null);
+
+  const clearError = useCallback(() => {
+    setError(null);
+  }, []);
+
   useEffect(() => {
     const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
       if (router.canGoBack()) {
@@ -54,13 +62,28 @@ export default function OnlinePlayScreen() {
   const { setInGameMode } = useSoundContext();
 
   // Connection - handles both public matchmaking and private room detection
-  const { socket, isConnected } = useSocketConnection({ 
-    mode, 
-    roomCode: roomCodeParam 
+  const { socket, isConnected } = useSocketConnection({
+    mode,
+    roomCode: roomCodeParam,
   });
 
+  // Listen for rejected game actions from the server
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleGameActionError = (data: { message: string }) => {
+      console.warn('[OnlinePlay] Game action rejected:', data.message);
+      setError(data.message || 'Invalid move. Please try again.');
+    };
+
+    socket.on('game-action-error', handleGameActionError);
+
+    return () => {
+      socket.off('game-action-error', handleGameActionError);
+    };
+  }, [socket]);
+
   // Room - handles room lifecycle (create/join/leave)
-  // Auto-joins when roomCode is provided
   const room = useRoom(socket, { roomCode: roomCodeParam });
 
   // Game state - listens for game-start, game-update
@@ -92,7 +115,9 @@ export default function OnlinePlayScreen() {
           <ActivityIndicator size="large" color="#FFD700" />
           <Text style={styles.connectingTitle}>Connecting...</Text>
           <Text style={styles.connectingSubtitle}>
-            {roomCodeParam ? 'Joining private room...' : modeConfig.connectingSubtitle}
+            {roomCodeParam
+              ? 'Joining private room...'
+              : modeConfig.connectingSubtitle}
           </Text>
         </View>
       </View>
@@ -105,7 +130,10 @@ export default function OnlinePlayScreen() {
   }
 
   // Private room - show lobby while waiting for players
-  if (roomCodeParam && (room.room.status === 'waiting' || room.room.status === 'ready')) {
+  if (
+    roomCodeParam &&
+    (room.room.status === 'waiting' || room.room.status === 'ready')
+  ) {
     return (
       <Lobby
         mode={mode}
@@ -133,6 +161,17 @@ export default function OnlinePlayScreen() {
     );
   }
 
+  if (game.playerNumber == null) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.connectingCard}>
+          <ActivityIndicator size="large" color="#FFD700" />
+          <Text style={styles.connectingTitle}>Preparing game...</Text>
+        </View>
+      </View>
+    );
+  }
+
   // Game state exists - show game board
   return (
     <GameRoomContainer
@@ -147,8 +186,8 @@ export default function OnlinePlayScreen() {
       onBackToMenu={() => {
         router.replace('/(tabs)');
       }}
-      error={null}
-      clearError={() => {}}
+      error={error}
+      clearError={clearError}
       opponentDrag={opponentDrag?.opponentDrag}
       emitDragStart={opponentDrag?.emitDragStart}
       emitDragMove={opponentDrag?.emitDragMove}

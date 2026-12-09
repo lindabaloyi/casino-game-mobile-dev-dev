@@ -277,9 +277,24 @@ class BroadcasterService {
   /**
    * Send error message to a specific player
    */
-  sendError(socket, message) {
-    socket.emit("error", { message });
+  
+/**
+ * Send an action validation error to the specific player.
+ * This does not broadcast the error to other players.
+ */
+sendError(socket, message) {
+  if (!socket || !socket.connected) {
+    console.warn('[Broadcaster] Cannot send game action error: socket unavailable');
+    return;
   }
+
+  console.log(`[Broadcaster] Sending game action error to ${socket.id}: ${message}`);
+
+  socket.emit('game-action-error', {
+    message: message || 'Invalid move. Please try again.',
+  });
+}
+
 
   /**
    * Broadcast to all players in a game EXCEPT one socket
