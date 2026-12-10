@@ -4,6 +4,8 @@
  *          or: npm run server
  */
 
+require('dotenv').config({ path: require('path').resolve(__dirname, '../../.env') });
+
 const { startServer } = require('./socket-server');
 
 try {

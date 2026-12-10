@@ -5,8 +5,13 @@
 
 const { MongoClient } = require('mongodb');
 
-const uri = process.env.MONGODB_URI || 'mongodb+srv://lindabaloyi10_db_user:ZJYvwn0VQT86uROc@casinodotzadb.zsvno3e.mongodb.net/?appName=casinodotzaDB';
+const uri = process.env.MONGODB_URI;
+if (!uri) {
+  throw new Error('MONGODB_URI is not set. Check your .env file.');
+}
 const dbName = process.env.MONGODB_DB_NAME || 'casinodotza';
+
+console.log('[MongoDB] Using host:', new URL(uri).host);
 
 let client = null;
 let db = null;
