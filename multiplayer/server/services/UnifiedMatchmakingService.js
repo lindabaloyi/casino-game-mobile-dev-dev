@@ -1,7 +1,13 @@
+
 /**
  * UnifiedMatchmakingService
- * Centralized matchmaking service that handles all game types
- * Uses QueueManager for queue operations and SocketRegistry for socket mappings
+ * Centralized matchmaking service that handles all game types.
+ *
+ * Coordinates:
+ * - QueueManager
+ * - SocketRegistry
+ * - CleanupScheduler
+ * - GameFactory
  */
 
 const QueueManager = require("./QueueManager");
@@ -17,9 +23,18 @@ class UnifiedMatchmakingService {
     this.queueManager = new QueueManager(gameManager);
     this.socketRegistry = new SocketRegistry();
     this.gameFactory = new GameFactory(gameManager);
-    this.cleanupScheduler = new CleanupScheduler(this.queueManager, this.socketRegistry);
+
+    this.cleanupScheduler = new CleanupScheduler(
+      this.queueManager,
+      this.socketRegistry
+    );
+
     this.cleanupScheduler.start();
   }
+
+  // --------------------------------------------------
+  // SHARED ACCESSORS
+  // --------------------------------------------------
 
   get socketGameMap() {
     return this.socketRegistry.socketGameMap;
@@ -41,61 +56,229 @@ class UnifiedMatchmakingService {
     return this.queueManager.clearQueueRoomCode(gameType);
   }
 
-  addToQueue(socket, gameType, userId = null) {
-    console.log('[Matchmaking] addToQueue called, gameType:', gameType, 'userId:', userId);
-    if (this.socketRegistry.get(socket.id)) {
-      console.log('[Matchmaking] Socket', socket.id, 'already in queue/game, skipping');
-      return null;
+  // --------------------------------------------------
+  // REGISTRY CLEANUP
+  // --------------------------------------------------
+
+  /**
+   * Remove registry entries for sockets that are no longer
+   * waiting and have not been assigned to a game.
+   *
+   * This handles stale entries removed by QueueManager
+   * during matchmaking itself.
+   */
+  _cleanupOrphanedQueueMappings() {
+    let removed = 0;
+
+    for (const [socketId, info] of this.socketRegistry.socketGameMap) {
+      if (
+        info &&
+        info.gameId == null &&
+        !this.queueManager.isInQueue(socketId)
+      ) {
+        this.socketRegistry.delete(socketId);
+        removed++;
+      }
     }
 
-    this.socketRegistry.set(socket.id, null, gameType, userId);
-    const playerEntries = this.queueManager.addToQueue(socket, gameType, userId);
-    console.log('[Matchmaking] queueManager.addToQueue returned, playerEntries:', playerEntries?.length);
-
-    if (!playerEntries) {
-      console.log('[Matchmaking] playerEntries is null, returning null');
-      return null;
+    if (removed > 0) {
+      console.log(
+        `[Matchmaking] Removed ${removed} orphaned queue mapping(s)`
+      );
     }
 
-    console.log('[Matchmaking] calling _createGame with', playerEntries.length, 'players');
-    return this._createGame(gameType, playerEntries);
+    return removed;
   }
 
-  _createGame(gameType, playerEntries) {
-    console.log('[Matchmaking] _createGame called, gameType:', gameType, 'players:', playerEntries?.length);
-    const result = this.gameFactory.createGame(gameType, playerEntries);
-    if (!result) {
-      console.log('[Matchmaking] gameFactory.createGame returned null');
+  // --------------------------------------------------
+  // ADD PLAYER TO QUEUE
+  // --------------------------------------------------
+
+  addToQueue(socket, gameType, userId = null) {
+    console.log(
+      '[Matchmaking] addToQueue called:',
+      { socketId: socket?.id, gameType, userId }
+    );
+
+    // Validate game type.
+    if (!this.queueManager.waitingQueues[gameType]) {
+      console.error(`[Matchmaking] Invalid game type: ${gameType}`);
       return null;
     }
-    console.log('[Matchmaking] game created, gameId:', result.gameId);
+
+    // Validate socket.
+    if (!socket || !socket.id || !socket.connected) {
+      console.error('[Matchmaking] Invalid or disconnected socket');
+      return null;
+    }
+
+    // Prevent duplicate registration.
+    if (this.socketRegistry.get(socket.id)) {
+      console.log(
+        `[Matchmaking] Socket ${socket.id} already registered`
+      );
+      return null;
+    }
+
+    // Add to the queue first.
+    const playerEntries = this.queueManager.addToQueue(
+      socket,
+      gameType,
+      userId
+    );
+
+    // The player must either still be waiting or have been
+    // selected as part of a complete group.
+    const isWaiting = this.queueManager.isInQueue(socket.id) !== null;
+    const wasMatched = Array.isArray(playerEntries) &&
+      playerEntries.some(entry => entry.id === socket.id);
+
+    if (!isWaiting && !wasMatched) {
+      console.warn(
+        `[Matchmaking] Queue rejected socket ${socket.id}`
+      );
+
+      return null;
+    }
+
+    // Register the socket after successful queue acceptance.
+    this.socketRegistry.set(
+      socket.id,
+      null,
+      gameType,
+      userId
+    );
+
+    console.log(
+      `[Matchmaking] Socket ${socket.id} accepted into ${gameType}`
+    );
+
+    if (!playerEntries) {
+      this._cleanupOrphanedQueueMappings();
+      return null;
+    }
+
+    // A complete group is ready.
+    console.log(
+      `[Matchmaking] Creating ${gameType} game with ${playerEntries.length} players`
+    );
+
+    const result = this._createGame(gameType, playerEntries);
+
+    this._cleanupOrphanedQueueMappings();
+
+    return result;
+  }
+
+  // --------------------------------------------------
+  // GAME CREATION
+  // --------------------------------------------------
+
+  _createGame(gameType, playerEntries) {
+    console.log(
+      `[Matchmaking] _createGame called: ${gameType}, players: ${playerEntries?.length}`
+    );
+
+    const result = this.gameFactory.createGame(
+      gameType,
+      playerEntries
+    );
+
+    if (!result) {
+      console.error('[Matchmaking] GameFactory failed to create game');
+      return null;
+    }
 
     const { gameId, gameState, players } = result;
-
     const socketIds = [];
-    for (let i = 0; i < players.length; i++) {
-      const { socket, userId } = players[i];
-      this.socketRegistry.set(socket.id, gameId, gameType, userId);
+
+    for (const player of players) {
+      const { socket, userId } = player;
+
+      if (!socket || !socket.id) {
+        console.error('[Matchmaking] Invalid player socket in game creation');
+        continue;
+      }
+
+      this.socketRegistry.set(
+        socket.id,
+        gameId,
+        gameType,
+        userId
+      );
+
       socket.join(gameId);
+
       socketIds.push(socket.id);
-      console.log(`[UnifiedMatchmaking] Socket ${socket.id.substr(0,8)} joined game room ${gameId}`);
+
+      console.log(
+        `[Matchmaking] Socket ${socket.id} joined game room ${gameId}`
+      );
     }
+
     this.socketRegistry.setGameSockets(gameId, socketIds);
 
-    console.log(`[UnifiedMatchmaking] socketGameMap updated for ${gameType} game ${gameId}:`,
-      players.map(p => `${p.socket.id.substr(0,8)}→{gameId:${gameId}, gameType:${gameType}}`).join(', '));
+    console.log(
+      `[Matchmaking] Registered ${socketIds.length} sockets for game ${gameId}`
+    );
 
-    return { gameId, gameState, players };
+    return {
+      gameId,
+      gameState,
+      players
+    };
   }
 
   _createGameFromEntries(gameType, playerEntries) {
-    console.log(`[UnifiedMatchmaking] _createGameFromEntries called for ${gameType} with ${playerEntries.length} players`);
+    console.log(
+      `[Matchmaking] _createGameFromEntries: ${gameType}, players: ${playerEntries.length}`
+    );
+
     return this._createGame(gameType, playerEntries);
   }
 
+  // --------------------------------------------------
+  // DISCONNECTION
+  // --------------------------------------------------
+
+  /**
+   * Remove a disconnected player from waiting queues first,
+   * then remove their socket/game mapping.
+   */
   handleDisconnection(socket) {
-    return this.socketRegistry.handleDisconnection(socket, this.gameManager);
+    if (!socket || !socket.id) {
+      return null;
+    }
+
+    console.log(
+      `[Matchmaking] Handling disconnection: ${socket.id}`
+    );
+
+    // Step 1: Remove from every waiting queue.
+    const removedQueueEntries =
+      this.queueManager.removeFromQueue(socket.id);
+
+    if (removedQueueEntries.length > 0) {
+      console.log(
+        `[Matchmaking] Removed ${socket.id} from ${removedQueueEntries.length} waiting queue(s)`
+      );
+    }
+
+    // Step 2: Remove socket mapping and update game membership.
+    const result = this.socketRegistry.handleDisconnection(
+      socket,
+      this.gameManager
+    );
+
+    // Step 3: Clean any leftover waiting mappings.
+    this._cleanupOrphanedQueueMappings();
+
+    return result;
   }
+
+  // --------------------------------------------------
+  // GAME LOOKUPS
+  // --------------------------------------------------
 
   getGameId(socketId) {
     const info = this.socketRegistry.get(socketId);
@@ -107,12 +290,21 @@ class UnifiedMatchmakingService {
     return info ? info.gameType : null;
   }
 
-  getGameSockets(gameId, io) {
+  getGameSockets(gameId, io = this.io) {
+    if (!io?.sockets?.sockets) {
+      return [];
+    }
+
     const socketIds = this.socketRegistry.getGameSockets(gameId);
+
     return socketIds
       .map(id => io.sockets.sockets.get(id))
       .filter(Boolean);
   }
+
+  // --------------------------------------------------
+  // QUEUE LOOKUPS
+  // --------------------------------------------------
 
   getWaitingCount(gameType) {
     return this.queueManager.getWaitingCount(gameType);
@@ -126,10 +318,6 @@ class UnifiedMatchmakingService {
     return this.getWaitingCount('two-hands');
   }
 
-  getActiveGamesCount() {
-    return this.socketRegistry.getActiveGamesCount();
-  }
-
   getQueueStatus(gameType) {
     return this.queueManager.getQueueStatus(gameType);
   }
@@ -138,12 +326,23 @@ class UnifiedMatchmakingService {
     return this.queueManager.broadcastWaitingUpdate(gameType);
   }
 
-  isUserInQueue(userId) {
-    return this.socketRegistry.isUserInQueue(userId, this.queueManager);
+  // --------------------------------------------------
+  // PLAYER LOOKUPS
+  // --------------------------------------------------
+
+  getActiveGamesCount() {
+    return this.socketRegistry.getActiveGamesCount();
   }
 
-  isSocketInQueue(socketId, queueManager) {
-    return queueManager.isInQueue(socketId) !== null;
+  isUserInQueue(userId) {
+    return this.socketRegistry.isUserInQueue(
+      userId,
+      this.queueManager
+    );
+  }
+
+  isSocketInQueue(socketId) {
+    return this.queueManager.isInQueue(socketId) !== null;
   }
 
   isUserInGame(userId) {
@@ -151,12 +350,19 @@ class UnifiedMatchmakingService {
   }
 
   isSocketInGame(socketId) {
-    const info = this.socketRegistry.get(socketId);
-    return info && info.gameId;
+    return this.socketRegistry.isSocketInGame(socketId);
   }
 
+  // --------------------------------------------------
+  // SHUTDOWN
+  // --------------------------------------------------
+
   shutdown() {
-    this.cleanupScheduler.stop();
+    if (this.cleanupScheduler) {
+      this.cleanupScheduler.stop();
+    }
+
+    console.log('[Matchmaking] Shutdown complete');
   }
 }
 

@@ -1,6 +1,7 @@
+
 /**
  * SocketRegistry
- * Manages socket-to-game mappings and handles disconnections
+ * Manages socket-to-game mappings and handles disconnections.
  */
 
 class SocketRegistry {
@@ -9,8 +10,16 @@ class SocketRegistry {
     this.gameSocketsMap = new Map();
   }
 
+  // --------------------------------------------------
+  // SOCKET MAPPINGS
+  // --------------------------------------------------
+
   set(socketId, gameId, gameType, userId) {
-    this.socketGameMap.set(socketId, { gameId, gameType, userId });
+    this.socketGameMap.set(socketId, {
+      gameId,
+      gameType,
+      userId
+    });
   }
 
   get(socketId) {
@@ -18,111 +27,175 @@ class SocketRegistry {
   }
 
   delete(socketId) {
-    this.socketGameMap.delete(socketId);
+    return this.socketGameMap.delete(socketId);
   }
+
+  // --------------------------------------------------
+  // GAME SOCKET MAPPINGS
+  // --------------------------------------------------
 
   getGameSockets(gameId) {
     return this.gameSocketsMap.get(gameId) || [];
   }
 
   setGameSockets(gameId, socketIds) {
-    this.gameSocketsMap.set(gameId, socketIds);
+    this.gameSocketsMap.set(
+      gameId,
+      [...new Set(socketIds || [])]
+    );
   }
 
   addSocketToGame(gameId, socketId) {
     const existing = this.gameSocketsMap.get(gameId) || [];
+
     if (!existing.includes(socketId)) {
       existing.push(socketId);
       this.gameSocketsMap.set(gameId, existing);
     }
   }
 
+  /**
+   * Safely clean up a game.
+   *
+   * A socket mapping is deleted only if it still belongs
+   * to the game being cleaned up.
+   */
   cleanupGame(gameId) {
     const socketIds = this.gameSocketsMap.get(gameId) || [];
+
     socketIds.forEach(socketId => {
-      this.socketGameMap.delete(socketId);
+      const info = this.socketGameMap.get(socketId);
+
+      if (info && info.gameId === gameId) {
+        this.socketGameMap.delete(socketId);
+      }
     });
+
     this.gameSocketsMap.delete(gameId);
+
+    console.log(`[SocketRegistry] Cleaned game ${gameId}`);
   }
 
-  cleanupEmptyGames(gameManager) {
+  cleanupEmptyGames() {
     let cleanedCount = 0;
-    const emptyGames = [];
 
     for (const [gameId, socketIds] of this.gameSocketsMap) {
       if (!socketIds || socketIds.length === 0) {
-        emptyGames.push(gameId);
+        this.gameSocketsMap.delete(gameId);
+        cleanedCount++;
+
+        console.log(
+          `[SocketRegistry] Cleaned empty game ${gameId}`
+        );
       }
     }
 
-    for (const gameId of emptyGames) {
-      this.gameSocketsMap.delete(gameId);
-      cleanedCount++;
-      console.log(`[SocketRegistry] Cleaned empty game ${gameId}`);
+    if (cleanedCount > 0) {
+      console.log(
+        `[SocketRegistry] Cleaned ${cleanedCount} empty game(s)`
+      );
     }
 
-    if (cleanedCount > 0) {
-      console.log(`[SocketRegistry] Cleaned ${cleanedCount} empty game(s)`);
-    }
     return cleanedCount;
   }
 
+  // --------------------------------------------------
+  // PLAYER LOOKUPS
+  // --------------------------------------------------
+
   isUserInQueue(userId, queueManager) {
-    if (!queueManager || !userId) return false;
+    if (!queueManager || !userId) {
+      return false;
+    }
+
     const allQueues = queueManager.getAllQueues();
+
     for (const gameType of Object.keys(allQueues)) {
       const queue = allQueues[gameType];
+
       if (queue.some(entry => entry.userId === userId)) {
         return true;
       }
     }
+
     return false;
   }
 
   isUserInGame(userId) {
+    if (!userId) {
+      return null;
+    }
+
     for (const [socketId, info] of this.socketGameMap) {
       if (info.userId === userId && info.gameId) {
-        return { socketId, ...info };
+        return {
+          socketId,
+          ...info
+        };
       }
     }
+
     return null;
   }
 
-  handleDisconnection(socket, gameManager) {
-    const socketInfo = this.socketGameMap.get(socket.id);
-    if (!socketInfo) {
-      return null;
-    }
-
-    const { gameId, gameType } = socketInfo;
-
-    if (!gameId) {
-      this.socketGameMap.delete(socket.id);
-      return null;
-    }
-
-    this.socketGameMap.delete(socket.id);
-
-    const sockets = (this.gameSocketsMap.get(gameId) || []).filter(id => id !== socket.id);
-
-    if (sockets.length === 0) {
-      this.gameSocketsMap.delete(gameId);
-      if (gameManager) {
-        gameManager.endGame(gameId);
-      }
-    } else {
-      this.gameSocketsMap.set(gameId, sockets);
-    }
-
-    return { gameId, remainingSockets: sockets };
+  isSocketInGame(socketId) {
+    const info = this.socketGameMap.get(socketId);
+    return !!(info && info.gameId);
   }
+
+  // --------------------------------------------------
+  // DISCONNECTION
+  // --------------------------------------------------
+
+  /**
+   * Handles removal of a disconnected socket from its game.
+   *
+   * Waiting-queue removal is handled by
+   * UnifiedMatchmakingService before this method is called.
+   */
+handleDisconnection(socket) {
+  const socketInfo = this.socketGameMap.get(socket.id);
+
+  if (!socketInfo) {
+    return null;
+  }
+
+  const { gameId } = socketInfo;
+
+  this.socketGameMap.delete(socket.id);
+
+  // Waiting player: no active game disconnection to broadcast.
+  if (gameId == null) {
+    return null;
+  }
+
+  const sockets = (this.gameSocketsMap.get(gameId) || [])
+    .filter(socketId => socketId !== socket.id);
+
+  if (sockets.length === 0) {
+    this.gameSocketsMap.delete(gameId);
+  } else {
+    this.gameSocketsMap.set(gameId, sockets);
+  }
+
+  return {
+    gameId,
+    remainingSockets: sockets
+  };
+}
+
+
+  // --------------------------------------------------
+  // DIAGNOSTICS
+  // --------------------------------------------------
 
   getActiveGamesCount() {
     const unique = new Set(
       [...this.socketGameMap.values()]
-        .filter(info => info && info.gameId)
+        .filter(info => info && info.gameId != null)
         .map(info => info.gameId)
     );
+
     return unique.size;
   }
 }

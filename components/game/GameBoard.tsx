@@ -683,7 +683,7 @@ export function GameBoard({
         registerCapturedCard={drag.registerCapturedCard}
         unregisterCapturedCard={drag.unregisterCapturedCard}
         onCapturedCardDragStart={dragHandlers.handleCapturedDragStart}
-        onCapturedCardDragMove={dragOverlay.moveDrag}
+        onCapturedCardDragMove={dragHandlers.handleDragMove}
         onCapturedCardDragEnd={handleCapturedCardDragEnd}
         onCaptureBuild={handleCaptureBuild}
         findCapturePileAtPoint={drag.findCapturePileAtPoint}
@@ -770,6 +770,12 @@ export function GameBoard({
           capturePositions={drag.capturePilePositions.current}
         />
       )}
+      {console.log('[DRAG 4] Ghost render state', {
+        isDragging: opponentDrag?.isDragging,
+        card: opponentDrag?.card ? `${opponentDrag.card?.rank}${opponentDrag.card?.suit}` : null,
+        position: opponentDrag?.position,
+        tableBounds: getTableBounds(),
+      })}
 
       <GameModals
         showPlayModal={modals.showPlayModal}
