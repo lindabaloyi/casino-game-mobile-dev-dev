@@ -150,6 +150,14 @@ export function useGameActions(sendAction: SendAction) {
     });
   }, [sendAction]);
 
+  // Player disqualified if no move played within 20 seconds - ends the game
+  const disqualify = useCallback(() => {
+    sendAction({ 
+      type: 'disqualify', 
+      payload: {} as unknown as Record<string, unknown> 
+    });
+  }, [sendAction]);
+
   // Generic stack drop - SmartRouter decides what action to take
   const stackDrop = useCallback((card: any, stackId: string, stackOwner: number, stackType: 'temp_stack' | 'build_stack', cardSource: 'table' | 'hand' | 'captured' = 'hand') => {
     sendAction({
@@ -232,6 +240,7 @@ export function useGameActions(sendAction: SendAction) {
     declineBuildExtension,
     extendBuild,
     endTurn,
+    disqualify,
     stackDrop,
     friendBuildDrop,
     opponentBuildDrop,

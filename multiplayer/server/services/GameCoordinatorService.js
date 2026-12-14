@@ -81,13 +81,24 @@ class GameCoordinatorService {
 
     const { gameId, playerIndex, isPartyGame } = ctx;
 
-    try {
+try {
       const newState = this.actionRouter.executeAction(gameId, playerIndex, data);
       
       if (!newState || !newState.players) {
         throw new Error('Action returned invalid state');
       }
-
+      
+      // KISS: If game is marked as over (e.g., disqualification), broadcast game-over immediately
+      if (newState.gameOver) {
+        console.log(`[Coordinator] Game over triggered by action, broadcasting game-over`);
+        this.broadcaster.broadcastToGame(gameId, 'game-over', {
+          gameOver: true,
+          reason: 'disqualification',
+          playerIndex: playerIndex,
+        }, this.unifiedMatchmaking);
+        return;
+      }
+      
       if (allPlayersTurnEnded(newState)) {
         const playerCount = newState.playerCount || 2;
         let allHandsEmpty = true;

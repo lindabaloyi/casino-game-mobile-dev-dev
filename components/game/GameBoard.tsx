@@ -110,6 +110,7 @@ export function GameBoard({
   // Local state
   const [errorVersion, setErrorVersion] = useState(0);
   const [dragVersion, setDragVersion] = useState(0);
+  const [isDisqualified, setIsDisqualified] = useState(false);
   const [showTournamentWinner, setShowTournamentWinner] = useState(false);
   const [showMotorAchievement, setShowMotorAchievement] = useState(false);
   
@@ -193,13 +194,8 @@ export function GameBoard({
   );
 
   const shouldShowStandardGameOver = useMemo(() => {
-    if (!isGameOver) {
-      return false;
-    }
-
-    // Show modal for all games (tournament and non-tournament) - same behavior
-    return true;
-  }, [isGameOver, gameState.tournamentMode, gameOverData]);
+    return isDisqualified || isGameOver;
+  }, [isDisqualified, isGameOver]);
 
   // Show tournament winner modal when game over and player won tournament
   // Check for COMPLETED phase OR gameOver (use gameOverData for latest state from server)
@@ -250,9 +246,11 @@ export function GameBoard({
     gameOver: (gameState.gameOver || !!gameOverData) || false,
     modalVisible: modals.showPlayModal || modals.showStealModal,
     roundOver: roundInfo.isOver,
-    onTimeout: () => {
-      // Auto-end turn when timer expires
-      actions.endTurn();
+onTimeout: () => {
+      // KISS: Player disqualified if no move played within 20 seconds
+      // End multiplayer game by signaling server, then mark local state
+      actions.disqualify();
+      setIsDisqualified(true);
     },
   });
 

@@ -40,6 +40,7 @@ const actionHandlers = {
 
   // ── Manual Turn Control ─────────────────────────────────────────────────────
   endTurn: require('./endTurn'),
+  disqualify: require('./disqualify'),
 
   // ── Capture ────────────────────────────────────────────────────────────────
   capture:              require('./capture'),
