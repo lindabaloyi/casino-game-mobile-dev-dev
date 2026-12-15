@@ -82,6 +82,7 @@ export function useModalManager() {
     buildCards: Card[];
     extendedTarget: number;
     stackId: string;
+    showStealOnly?: boolean;
   } | null>(null);
 
   // Track when a steal happened - for showing end turn button

@@ -4,7 +4,7 @@
  */
 
 import { useMemo } from 'react';
-import { Card } from '../types';
+import { Card } from '../../types';
 
 interface UseBuildDisplayValueProps {
   /** Build value (target) */

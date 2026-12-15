@@ -77,10 +77,10 @@ interface GameOverModalProps {
   teamScoreBreakdowns?: TeamScoreBreakdowns;
   isPartyMode?: boolean;
   isTournamentMode?: boolean;
-  gameType?: 'standard' | 'three-hands' | 'party';
+  gameType?: string;
   playerStatuses?: { [playerId: string]: string };
   qualifiedPlayers?: string[];
-  tournamentPhase?: string;
+  tournamentPhase?: string | null;
   nextGameId?: number;
   nextPhase?: string;
   transitionType?: 'auto' | 'manual';

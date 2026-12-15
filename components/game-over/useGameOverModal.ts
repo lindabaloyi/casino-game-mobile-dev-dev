@@ -5,7 +5,7 @@
  */
 
 import { useState, useEffect, useRef } from 'react';
-import { Animated, AnimatedValue } from 'react-native';
+import { Animated } from 'react-native';
 
 interface PlayerBreakdown {
   totalCards: number;
@@ -31,7 +31,7 @@ interface UseGameOverModalProps {
   isTournamentMode?: boolean;
   playerStatuses?: { [playerId: string]: string };
   qualifiedPlayers?: string[];
-  tournamentPhase?: string;
+  tournamentPhase?: string | null;
   nextGameId?: number;
   transitionType?: 'auto' | 'manual';
   countdownSeconds?: number;
@@ -48,8 +48,8 @@ interface UseGameOverModalReturn {
   shouldShowCountdown: boolean;
   shouldShowPlayAgain: boolean;
   countdown: number;
-  fadeAnim: AnimatedValue;
-  scaleAnim: AnimatedValue;
+  fadeAnim: Animated.Value;
+  scaleAnim: Animated.Value;
 }
 
 export function useGameOverModal({
@@ -125,7 +125,7 @@ export function useGameOverModal({
   const localPlayerStatus = playerId ? playerStatuses?.[playerId] : undefined;
   const isLocalWinner = localPlayerStatus === 'WINNER';
   const isLocalQualified = localPlayerStatus === 'QUALIFIED';
-  const shouldShowCountdown = isTournamentMode && !isFinalPhase && (isLocalWinner || isLocalQualified);
+  const shouldShowCountdown = (isTournamentMode && !isFinalPhase && (isLocalWinner || isLocalQualified)) ?? false;
 
   const getLocalStatusText = (): string => {
     if (!isTournamentMode || !playerId) {

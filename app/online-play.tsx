@@ -24,7 +24,7 @@ import { GameRoomContainer } from '../components/lobby/GameRoomContainer';
 import { ErrorScreen } from '../components/lobby/ErrorScreen';
 import { useSocketConnection, useOpponentDrag } from '../hooks/multiplayer';
 import { useRoom } from '../hooks/useRoom';
-import { useGameState } from '../hooks/useGameSession';
+import { useGameState } from '../hooks/useGameState';
 import { useSoundContext } from '../hooks/useSoundContext';
 import { MODE_CONFIG, GameMode } from '../utils/modeConfig';
 

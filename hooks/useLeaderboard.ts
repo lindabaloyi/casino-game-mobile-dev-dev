@@ -64,7 +64,7 @@ export interface UseLeaderboardResult {
 }
 
 // Game modes supported
-export type GameMode = '2h' | '3h' | '4h' | '4hp';
+export type GameMode = '2h' | '3h' | '4h' | '4hp' | '4hk';
 
 // Map frontend mode abbreviations to backend mode names
 function mapToBackendMode(mode: GameMode): string {
@@ -143,7 +143,7 @@ export function useLeaderboard(mode: GameMode = '2h'): UseLeaderboardResult {
   const [hasMore, setHasMore] = useState(true);
   const [lastFetchTime, setLastFetchTime] = useState<number | null>(null);
   
-  const refreshIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const currentModeRef = useRef(mode);
   
   // Keep track of current mode

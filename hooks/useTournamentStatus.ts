@@ -6,7 +6,7 @@
  */
 
 import { useMemo } from 'react';
-import type { GameState } from './useGameSession';
+import type { GameState } from './useGameState';
 
 interface QualificationScore {
   totalPoints: number;
@@ -34,7 +34,7 @@ interface TournamentStatus {
   playerStatuses: { [playerId: string]: string };
   qualificationCountdown: number;
   qualifiedPlayers: string[];  // Now uses playerId strings!
-  qualificationScores: { [playerId: string]: QualificationScore };
+  qualificationScores: Record<string, number>;
 }
 
 export interface UseTournamentStatusOptions {

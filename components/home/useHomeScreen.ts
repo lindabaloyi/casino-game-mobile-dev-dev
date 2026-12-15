@@ -207,6 +207,7 @@ export function useHomeScreen(): HomeScreenState & HomeScreenHandlers {
     profile,
     user,
     isAuthenticated,
+    isLoading,
     
     // Handlers
     handleCpuGame,

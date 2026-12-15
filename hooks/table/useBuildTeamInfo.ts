@@ -34,6 +34,10 @@ interface UseBuildTeamInfoProps {
   effectiveSum?: number;
 }
 
+// Re-export the color constants that still exist in teamColors.ts.
+// CANONICAL_PURPLE was removed from the constants file — not re-exported here.
+export { PLAYER_1_GOLD, PLAYER_2_PURPLE } from '../../constants/teamColors';
+
 interface UseBuildTeamInfoResult {
   /** Team identifier (A or B) */
   ownerTeam: TeamId;

@@ -23,7 +23,7 @@ import { StyleSheet, View, TouchableOpacity, Text } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, runOnJS } from 'react-native-reanimated';
 import { BuildStack } from './types';
-import { TempStackBounds } from '../../hooks/useDrag';
+import { TempStackBounds, BuildStackBounds } from '../../hooks/useDrag';
 import { CARD_WIDTH, CARD_HEIGHT } from '../../constants/cardDimensions';
 import { useBuildDisplayValue } from '../../hooks/table/useBuildDisplayValue';
 import { useBuildTeamInfo } from '../../hooks/table/useBuildTeamInfo';

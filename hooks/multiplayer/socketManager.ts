@@ -16,7 +16,7 @@ let socketInstance: Socket | null = null;
 let connectionPromise: Promise<Socket> | null = null;
 let isConnected = false;
 let listeners: Set<(connected: boolean, socket: Socket | null) => void> = new Set();
-let heartbeatInterval: NodeJS.Timeout | null = null;
+let heartbeatInterval: ReturnType<typeof setInterval> | null = null;
 
 const HEARTBEAT_INTERVAL_MS = 5000;
 

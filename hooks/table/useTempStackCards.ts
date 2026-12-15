@@ -4,7 +4,7 @@
  */
 
 import { useMemo } from 'react';
-import { TempStack, Card } from '../types';
+import { TempStack, Card } from '../../types';
 
 interface UseTempStackCardsResult {
   /** Bottom card (highest value, base of stack) */

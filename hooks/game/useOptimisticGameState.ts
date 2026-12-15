@@ -190,21 +190,21 @@ export function useOptimisticGameState(baseGameState: GameState | null) {
         // Remove card from hand and add to existing temp stack
         const card = action.card;
         const stackId = action.payload?.stackId as string;
-        
+
         if (card && stackId) {
           const cardId = getCardId(card);
           player.hand = player.hand.filter(c => getCardId(c) !== cardId);
-          
+
           // Find and update temp stack
           const tempStack = newState.tableCards?.find(
             (tc: TableCard) => tc.stackId === stackId && tc.type === 'temp_stack'
           );
-          
+
           if (tempStack) {
             // Add card to stack - need to track cards in stack
           }
         }
-        }
+
         break;
       }
 

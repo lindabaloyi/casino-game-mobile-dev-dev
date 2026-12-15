@@ -21,6 +21,7 @@ interface ScoreBreakdown {
   cardCountBonus: number;
   spadeCount?: number;
   totalCards?: number;
+  rank?: number;
 }
 
 interface Player {

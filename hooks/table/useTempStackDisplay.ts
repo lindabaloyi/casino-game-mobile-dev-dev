@@ -6,7 +6,7 @@
 
 import { useMemo } from 'react';
 import { getBuildHint } from '../../shared/game/buildCalculator';
-import { TempStack, Card } from '../types';
+import { TempStack, Card } from '../../types';
 import { getTeamFromIndex } from '../../shared/game/team';
 import { 
   TEAM_A_COLORS, 
@@ -36,7 +36,7 @@ export function useTempStackDisplay(
   // Compute build hint dynamically from card values
   const hint = useMemo(() => {
     if (!stack.cards || stack.cards.length < 2) return null;
-    const values = stack.cards.map(c => c.value);
+    const values = stack.cards.map((c: Card) => c.value);
     return getBuildHint(values);
   }, [stack.cards]);
 

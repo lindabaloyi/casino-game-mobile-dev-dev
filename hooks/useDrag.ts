@@ -37,6 +37,7 @@ export interface TempStackBounds {
   height: number;
   stackId: string;
   owner: number;
+  stackType: 'temp_stack' | 'build_stack';
 }
 
 export interface BuildStackBounds {
@@ -164,12 +165,15 @@ export function useDrag() {
 
   /** Returns the temp stack at (x, y), or null (direct hit). */
   const findTempStackAtPoint = useCallback(
-    (x: number, y: number): { stackId: string; owner: number } | null => {
+    (
+      x: number,
+      y: number
+    ): { stackId: string; owner: number; stackType: 'temp_stack' | 'build_stack' } | null => {
       for (const [stackId, bounds] of tempStackPositions.current) {
         const inX = x >= bounds.x - DIRECT_HIT_TOLERANCE && x <= bounds.x + bounds.width + DIRECT_HIT_TOLERANCE;
         const inY = y >= bounds.y - DIRECT_HIT_TOLERANCE && y <= bounds.y + bounds.height + DIRECT_HIT_TOLERANCE;
         if (inX && inY) {
-          return { stackId: bounds.stackId, owner: bounds.owner };
+          return { stackId: bounds.stackId, owner: bounds.owner, stackType: bounds.stackType };
         }
       }
       return null;

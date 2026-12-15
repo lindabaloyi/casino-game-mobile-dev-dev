@@ -156,7 +156,7 @@ export function useServerProfile(): UseServerProfileResult {
   const [error, setError] = useState<string | null>(null);
   const [lastFetchTime, setLastFetchTime] = useState<number | null>(null);
   
-  const refreshIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   
   // Check if data is stale
   const isStale = lastFetchTime ? Date.now() - lastFetchTime > CACHE_TTL : true;

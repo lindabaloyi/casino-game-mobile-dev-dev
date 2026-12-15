@@ -11,5 +11,5 @@ export { useRoom, type GameMode as RoomGameMode, type RoomState, type UseRoomRes
 
 // Re-export simplified hooks for new implementation
 export { useSocket } from '../useSocket';
-export { useGameState } from '../useGameSession';
+export { useGameState } from '../useGameState';
 export { useRoom as useRoomSimple } from '../useRoom';

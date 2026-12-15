@@ -7,7 +7,7 @@
  */
 
 import { useMemo, useCallback } from 'react';
-import type { GameState } from './useGameSession';
+import type { GameState } from './useGameState';
 import {
   getTeamFromIndex,
   getPlayerPositionLabel,

@@ -21,7 +21,7 @@ import { useDrag } from '../../hooks/useDrag';
 import { useDragOverlay } from '../../hooks/drag/useDragOverlay';
 import { useModalManager } from '../../hooks/game/useModalManager';
 import { useGameActions } from '../../hooks/game/useGameActions';
-import { useGameComputed } from '../../hooks/game/useGameComputed';
+import { useGameBoardViewModel } from '../../hooks/game/useGameBoardViewModel';
 import { useGameRound } from '../../hooks/game/useGameRound';
 import { useDragHandlers } from '../../hooks/game/useDragHandlers';
 import { useActionHandlers } from '../../hooks/game/useActionHandlers';
@@ -72,6 +72,9 @@ interface GameBoardProps {
     transitionType?: 'auto' | 'manual';
     countdownSeconds?: number;
     eliminatedPlayers?: string[];
+    // Additional fields read by GameBoard
+    gameType?: string;
+    tournamentPhase?: string | null;
   } | null;
   playerNumber: number;
   sendAction: (action: { type: string; payload?: Record<string, unknown> }) => void;
@@ -113,7 +116,7 @@ export function GameBoard({
   const [isDisqualified, setIsDisqualified] = useState(false);
   const [showTournamentWinner, setShowTournamentWinner] = useState(false);
   const [showMotorAchievement, setShowMotorAchievement] = useState(false);
-  
+
   // Track round transitions to prevent double triggers
   const lastProcessedRound = useRef<number>(0);
 
@@ -134,9 +137,9 @@ export function GameBoard({
         console.error('[GameBoard] Error hiding navigation bar:', error);
       }
     };
-    
+
     setupNavBar();
-    
+
     return () => {
       NavigationBar.setVisibilityAsync('visible').catch(() => {});
     };
@@ -147,48 +150,50 @@ export function GameBoard({
   const dragOverlay = useDragOverlay();
   const modals = useModalManager();
   const actions = useGameActions(sendAction);
-  
+
   // Opponent info hook for profile modal
   const opponentInfo = useOpponentInfo();
-  
+
   // Tournament status for disqualified player detection
   const tournamentStatus = useTournamentStatus(gameState, playerNumber);
 
-  // Computed values
-  const computed = useGameComputed(gameState, playerNumber);
+  // Computed display state
+  const viewModel = useGameBoardViewModel(gameState, playerNumber);
+
+  const {
+    isMyTurn,
+    myHand,
+    table,
+    tableVersion,
+    playerCaptures,
+    opponentCaptures,
+    allPlayerCaptures,
+    overlayStackId,
+    extendingBuildId,
+    playerCount,
+    gameMode,
+    isPartyMode,
+  } = viewModel;
+
   const { getTableBounds } = useTableBounds(drag.dropBounds);
   const roundInfo = useGameRound(gameState);
-  
-  // Memoized computed values for performance
-  const gameMode = useMemo(() => {
-    return gameState.gameMode || (
-      gameState.playerCount === 2 ? 'two-hands' :
-      gameState.playerCount === 3 ? 'two-hands' :
-      (gameState.playerCount === 4 && gameState.players?.some((p: any) => p?.team)) ? 'party' : 'four-hands'
-    );
-  }, [gameState.gameMode, gameState.playerCount, gameState.players]);
 
-  const isPartyMode = useMemo(() => 
-    gameState.playerCount === 4 && gameState.gameMode === 'party',
-    [gameState.playerCount, gameState.gameMode]
+  const buildStacks = useMemo(() =>
+    table.filter((tc: any) => tc.type === 'build_stack') as any[],
+    [table]
   );
 
-  const buildStacks = useMemo(() => 
-    computed.table.filter((tc: any) => tc.type === 'build_stack') as any[],
-    [computed.table]
+  const showTimer = useMemo(() =>
+    isMyTurn && !(gameState.gameOver || !!gameOverData) && !roundInfo.isOver,
+    [isMyTurn, gameState.gameOver, gameOverData, roundInfo.isOver]
   );
 
-  const showTimer = useMemo(() => 
-    computed.isMyTurn && !(gameState.gameOver || !!gameOverData) && !roundInfo.isOver,
-    [computed.isMyTurn, gameState.gameOver, gameOverData, roundInfo.isOver]
-  );
-
-  const capturedCardCounts = useMemo(() => 
+  const capturedCardCounts = useMemo(() =>
     gameState.players?.map(p => p.captures?.length || 0) || [],
     [gameState.players]
   );
 
-  const isGameOver = useMemo(() => 
+  const isGameOver = useMemo(() =>
     (gameState.gameOver || !!gameOverData) || false,
     [gameState.gameOver, gameOverData]
   );
@@ -200,21 +205,21 @@ export function GameBoard({
   // Show tournament winner modal when game over and player won tournament
   // Check for COMPLETED phase OR gameOver (use gameOverData for latest state from server)
   const currentTournamentPhase = gameOverData?.tournamentPhase ?? gameState.tournamentPhase;
-  const isTournamentComplete = 
-    currentTournamentPhase === 'COMPLETED' || 
+  const isTournamentComplete =
+    currentTournamentPhase === 'COMPLETED' ||
     gameState.gameOver;
-  
+
   // Use score-based winner detection (same as GameOverModal for non-tournament games)
   const localPlayerScore = gameState.scores?.[playerNumber] ?? 0;
   const maxScore = Math.max(...(gameState.scores ?? [0]));
   const isLocalPlayerWinner = localPlayerScore === maxScore && localPlayerScore > 0;
-  
+
   useEffect(() => {
-    const showTournamentModal = shouldShowStandardGameOver && 
-      gameState.tournamentMode === 'knockout' && 
+    const showTournamentModal = shouldShowStandardGameOver &&
+      gameState.tournamentMode === 'knockout' &&
       isTournamentComplete &&
       isLocalPlayerWinner;
-    
+
     if (showTournamentModal) {
       const timer = setTimeout(() => {
         setShowTournamentWinner(true);
@@ -238,15 +243,15 @@ export function GameBoard({
       return () => clearTimeout(timer);
     }
   }, [earnedMotorAchievement, finalScore]);
-  
+
   // Turn timer - 20 second countdown
   const turnTimer = useTurnTimer({
     currentPlayer: gameState.currentPlayer,
-    isMyTurn: computed.isMyTurn,
+    isMyTurn,
     gameOver: (gameState.gameOver || !!gameOverData) || false,
     modalVisible: modals.showPlayModal || modals.showStealModal,
     roundOver: roundInfo.isOver,
-onTimeout: () => {
+    onTimeout: () => {
       // KISS: Player disqualified if no move played within 20 seconds
       // End multiplayer game by signaling server, then mark local state
       actions.disqualify();
@@ -268,29 +273,29 @@ onTimeout: () => {
     if (dragOverlay.pendingDropCard) {
       if (dragOverlay.pendingDropSource === 'hand') {
         // Check if the pending drop card is still in hand
-        const myHand = gameState.players?.[playerNumber]?.hand ?? [];
-        const stillInHand = myHand.some(
+        const hand = gameState.players?.[playerNumber]?.hand ?? [];
+        const stillInHand = hand.some(
           (c: any) => c.rank === dragOverlay.pendingDropCard?.rank && c.suit === dragOverlay.pendingDropCard?.suit
         );
-        
+
         if (!stillInHand) {
           // Card was removed from hand - clear pending drop
           dragOverlay.clearPendingDrop();
         }
       } else if (dragOverlay.pendingDropSource === 'table') {
         // Check if the pending drop card is still on table (not in a stack)
-        const tableCards = computed.table ?? [];
+        const tableCards = table ?? [];
         const stillOnTable = tableCards.some(
           (tc: any) => !tc.type && tc.rank === dragOverlay.pendingDropCard?.rank && tc.suit === dragOverlay.pendingDropCard?.suit
         );
-        
+
         if (!stillOnTable) {
           // Card was removed from table - clear pending drop
           dragOverlay.clearPendingDrop();
         }
       }
     }
-  }, [gameState.players, computed.table, dragOverlay, playerNumber]);
+  }, [gameState.players, table, dragOverlay, playerNumber]);
 
   // KISS Round Transition Logic
   // When round ends:
@@ -300,13 +305,13 @@ onTimeout: () => {
     // Only transition if round just ended and we have startNextRound (local game)
     if (roundInfo.isOver && startNextRound) {
       const currentRound = roundInfo.roundNumber;
-      
+
       // Prevent double triggers - only process if we haven't already
       if (lastProcessedRound.current >= currentRound) {
         return;
       }
       lastProcessedRound.current = currentRound;
-      
+
       if (currentRound === 1) {
         // Round 1 ended - automatically start Round 2
         startNextRound();
@@ -323,12 +328,12 @@ onTimeout: () => {
   // showStealOnly: false → show both "Capture" and "Steal" options
   useEffect(() => {
     const pendingChoice = (gameState as any)?.pendingChoice;
-    
+
     // Open modal when pendingChoice appears
     if (pendingChoice && pendingChoice.playerIndex === playerNumber && modals.captureOrStealData === null) {
       const buildOwner = pendingChoice.buildOwner;
       const isOwnBuild = buildOwner === playerNumber;
-      
+
       if (!isOwnBuild) {
         // Use single modal for all scenarios
         modals.openCaptureOrStealModal({
@@ -371,9 +376,9 @@ onTimeout: () => {
       }
       return;
     }
-    
+
     // === SHIYA ELIGIBILITY CHECK (for BOTH build_stack and temp_stack) ===
-    
+
     // Check if it's own stack - no Shiya on own stacks
     if (stack.owner === playerNumber) {
       // For own temp stacks, show confirm modal (dual builds feature)
@@ -382,13 +387,13 @@ onTimeout: () => {
       }
       return;
     }
-    
+
     // Check if it's a teammate's stack
     const isTeammate = areTeammates(playerNumber, stack.owner);
     if (!isTeammate) {
       return;
     }
-    
+
     // Not party mode - only handle confirm modal for own temp stacks (dual builds feature)
     if (stack.type === 'temp_stack' && stack.owner === playerNumber) {
       modals.openConfirmTempBuildModal(stack);
@@ -396,7 +401,7 @@ onTimeout: () => {
   }, [gameState, playerNumber, modals]);
 
   // Drag handlers
-  // IMPORTANT: Use gameState.tableCards directly instead of computed.table
+  // IMPORTANT: Use gameState.tableCards directly instead of table
   // to avoid stale closure issues with memoized selectors
   const dragHandlers = useDragHandlers({
     dragOverlay,
@@ -416,7 +421,7 @@ onTimeout: () => {
   });
 
   // Action handlers
-  // IMPORTANT: Use gameState.tableCards directly instead of computed.table
+  // IMPORTANT: Use gameState.tableCards directly instead of table
   // to avoid stale closure issues with memoized selectors
   const actionHandlers = useActionHandlers(
     actions,
@@ -426,7 +431,7 @@ onTimeout: () => {
     dragHandlers.handleDragEnd,
     gameState.playerCount === 4,
     roundInfo.roundNumber,
-    computed.myHand as TableCard[],
+    myHand as TableCard[],
     buildStacks
   );
 
@@ -437,29 +442,35 @@ onTimeout: () => {
   // - Build value validation
   // - Ownership changes
   // This ensures the server has full authority over game rules.
-  // 
-  // IMPORTANT: Use gameState.tableCards directly instead of computed.table
+  //
+  // IMPORTANT: Use gameState.tableCards directly instead of table
   // to avoid stale closure issues where useMemo may lag behind gameState updates.
-  
+
   // ── Build Stack Drop Handler ────────────────────────────────────────────────
   const handleBuildStackDrop = useCallback((
     card: any,
     stackId: string,
     stackOwner: number,
-    source: 'hand' | 'table' | 'captured'
+    source: string
   ) => {
     // Hide end turn button when player makes a new action
     modals.hideEndTurnButton();
 
+    // Normalize source to the expected union
+    const normalizedSource: 'hand' | 'table' | 'captured' =
+      source === 'hand' || source === 'table' || source === 'captured'
+        ? source
+        : 'table';
+
     // Forward to server - use specific action based on ownership
     // Determine if friendly build (own or teammate)
-    const isFriendly = stackOwner === playerNumber || 
+    const isFriendly = stackOwner === playerNumber ||
       (isPartyGame(gameState) && areTeammates(playerNumber, stackOwner));
-    
+
     if (isFriendly) {
-      actions.friendBuildDrop(card, stackId, source);
+      actions.friendBuildDrop(card, stackId, normalizedSource);
     } else {
-      actions.opponentBuildDrop(card, stackId, source);
+      actions.opponentBuildDrop(card, stackId, normalizedSource);
     }
   }, [modals, actions, gameState.tableCards, playerNumber, gameState.playerCount]);
 
@@ -467,14 +478,20 @@ onTimeout: () => {
   const handleTempStackDrop = useCallback((
     card: any,
     stackId: string,
-    source: 'hand' | 'table' | 'captured'
+    source: string
   ) => {
     modals.hideEndTurnButton();
-    actions.addToTemp(card, stackId, source);
+
+    const normalizedSource: 'hand' | 'table' | 'captured' =
+      source === 'hand' || source === 'table' || source === 'captured'
+        ? source
+        : 'table';
+
+    actions.addToTemp(card, stackId, normalizedSource);
   }, [modals, actions]);
 
   // ── Memoized Callbacks for Inline Handlers ─────────────────────────────────
-  
+
   const handleTableCardDropOnCard = useCallback((card: any, targetCard: any) => {
     actions.createTemp(card, targetCard, 'table');
   }, [actions]);
@@ -487,7 +504,7 @@ onTimeout: () => {
   ) => {
     // OPTIMISTIC UI: Mark card as pending drop to hide it immediately
     dragOverlay.markPendingDrop(card, 'captured');
-    
+
     // Emit drag-end to server so opponents can clean up ghost cards
     if (emitDragEnd) {
       const absX = dragOverlay.overlayX.value + 28;
@@ -495,7 +512,7 @@ onTimeout: () => {
       const tableBounds = drag.dropBounds.current;
       const normX = Math.max(0, Math.min(1, absX / (tableBounds.width || 400)));
       const normY = Math.max(0, Math.min(1, absY / (tableBounds.height || 300)));
-      
+
       if (targetCard) {
         const cardId = `${targetCard.rank}${targetCard.suit}`;
         emitDragEnd(card, { x: normX, y: normY }, 'success', 'card', cardId);
@@ -505,7 +522,7 @@ onTimeout: () => {
         emitDragEnd(card, { x: normX, y: normY }, 'miss');
       }
     }
-    
+
     if (targetCard) {
       actions.createTemp(card, targetCard, source || 'captured');
     } else if (targetStackId) {
@@ -529,7 +546,7 @@ onTimeout: () => {
 
     // OPTIMISTIC UI: Mark card as pending drop to hide it immediately
     dragOverlay.markPendingDrop(card, 'captured');
-    
+
     // Emit drag-end to server so opponents can clean up ghost cards
     if (emitDragEnd) {
       const absX = dragOverlay.overlayX.value + 28;
@@ -539,31 +556,39 @@ onTimeout: () => {
       const normY = Math.max(0, Math.min(1, absY / (tableBounds.height || 300)));
       emitDragEnd(card, { x: normX, y: normY }, 'success', 'build_stack', stackId);
     }
-    
-    // Use gameState.tableCards directly instead of computed.table for latest state
+
+    // Use gameState.tableCards directly instead of table for latest state
     const tableCards = gameState.tableCards ?? [];
     const buildStack = tableCards.find(
       (tc: any) => tc.stackId === stackId && tc.type === 'build_stack'
     ) as any;
     const stackOwner = buildStack?.owner ?? 0;
-    
+
     const source = cardSource || 'captured';
-    
+
+    // Normalize source to the expected union. Fallback is 'captured' here
+    // because this callback specifically handles cards dragged from the
+    // captured pile.
+    const normalizedSource: 'hand' | 'table' | 'captured' =
+      source === 'hand' || source === 'table' || source === 'captured'
+        ? source
+        : 'captured';
+
     // Use specific action based on build ownership
-    const isFriendly = stackOwner === playerNumber || 
+    const isFriendly = stackOwner === playerNumber ||
       (isPartyGame(gameState) && areTeammates(playerNumber, stackOwner));
-    
+
     console.log('[GameBoard] handleCaptureBuild decision:', {
       stackOwner,
       isFriendly,
       action: isFriendly ? 'friendBuildDrop' : 'opponentBuildDrop',
-      source
+      source: normalizedSource
     });
-    
+
     if (isFriendly) {
-      actions.friendBuildDrop(card, stackId, source);
+      actions.friendBuildDrop(card, stackId, normalizedSource);
     } else {
-      actions.opponentBuildDrop(card, stackId, source);
+      actions.opponentBuildDrop(card, stackId, normalizedSource);
     }
     dragOverlay.endDrag();
   }, [dragOverlay, emitDragEnd, drag.dropBounds, actions, gameState.tableCards, playerNumber, gameState.playerCount]);
@@ -618,9 +643,9 @@ onTimeout: () => {
   return (
     <SafeAreaView style={styles.root}>
       {serverError && (
-        <ErrorBanner 
-          message={serverError.message} 
-          onClose={onServerErrorClose} 
+        <ErrorBanner
+          message={serverError.message}
+          onClose={onServerErrorClose}
         />
       )}
 
@@ -643,15 +668,15 @@ onTimeout: () => {
       />
 
       <TableArea
-        tableCards={computed.table}
-        tableVersion={computed.tableVersion}
-        isMyTurn={computed.isMyTurn}
+        tableCards={table}
+        tableVersion={tableVersion}
+        isMyTurn={isMyTurn}
         playerNumber={playerNumber}
         // Party mode for team colors - determine from gameMode
         // For 4-player: pass isPartyMode to determine team rendering
         isPartyMode={isPartyMode}
         currentPlayerIndex={gameState.currentPlayer}
-        // Use gameMode from useMemo
+        // Use gameMode from viewModel
         gameMode={gameMode}
         tableRef={drag.tableRef}
         onTableLayout={drag.onTableLayout}
@@ -670,15 +695,15 @@ onTimeout: () => {
         onTableDragStart={dragHandlers.handleTableDragStart}
         onTableDragMove={dragHandlers.handleDragMove}
         onTableDragEnd={dragHandlers.handleTableDragEnd}
-        overlayStackId={computed.overlayStackId}
+        overlayStackId={overlayStackId}
         onAcceptTemp={actionHandlers.handleAcceptClick}
         onCancelTemp={actions.cancelTemp}
         onCapture={actionHandlers.handleCapture}
-        playerCaptures={computed.playerCaptures}
-        opponentCaptures={computed.opponentCaptures}
-        playerCount={computed.playerCount}
-        allPlayerCaptures={computed.allPlayerCaptures}
-        registerCapturedCard={drag.registerCapturedCard}
+        playerCaptures={playerCaptures}
+        opponentCaptures={opponentCaptures}
+        playerCount={playerCount}
+        allPlayerCaptures={allPlayerCaptures}
+        registerCapturedCard={(bounds) => drag.registerCapturedCard(playerNumber, bounds)}
         unregisterCapturedCard={drag.unregisterCapturedCard}
         onCapturedCardDragStart={dragHandlers.handleCapturedDragStart}
         onCapturedCardDragMove={dragHandlers.handleDragMove}
@@ -689,15 +714,15 @@ onTimeout: () => {
         unregisterCapturePile={drag.unregisterCapturePile}
         onDropToCapture={actions.dropToCapture}
         onDropBuildToCapture={handleDropBuildToCapture}
-        extendingBuildId={computed.extendingBuildId}
+        extendingBuildId={extendingBuildId}
         onExtendBuild={actionHandlers.handleExtendBuild}
         onAcceptExtend={actionHandlers.handleExtendAcceptClick}
         onDeclineExtend={actionHandlers.handleDeclineExtend}
-        playerHand={computed.myHand}
+        playerHand={myHand}
         opponentDrag={opponentDrag}
         // Disable only the temp stack overlay when action buttons are shown in player hand
         // ExtensionOverlay should still show when extendingBuildId is set
-        disableOverlays={!!computed.overlayStackId}
+        disableOverlays={!!overlayStackId}
         onBuildTap={handleBuildTap}
         onPlayButtonSound={playButton}
         onCardPlayed={playCardContact}
@@ -707,14 +732,14 @@ onTimeout: () => {
 
       <PlayerHandArea
         key={`playerHand-${errorVersion}-${dragVersion}`}
-        hand={computed.myHand}
-        isMyTurn={computed.isMyTurn}
+        hand={myHand}
+        isMyTurn={isMyTurn}
         playerNumber={playerNumber}
         dropBounds={drag.dropBounds}
         findCardAtPoint={drag.findCardAtPoint}
         findTempStackAtPoint={drag.findTempStackAtPoint}
         findBuildStackAtPoint={drag.findBuildStackAtPoint}
-        tableCards={computed.table}
+        tableCards={table}
         onDropOnBuildStack={handleBuildStackDrop}
         onDropOnTempStack={handleTempStackDrop}
         onDropOnLooseCard={handleLooseCardDrop}
@@ -727,10 +752,10 @@ onTimeout: () => {
         pendingDropCard={dragOverlay.pendingDropCard}
         pendingDropSource={dragOverlay.pendingDropSource}
         // Stack action props for action strip in hand area
-        activeStackId={computed.overlayStackId || computed.extendingBuildId}
-        activeStackType={computed.overlayStackId ? 'temp_stack' : (computed.extendingBuildId ? 'extend_build' : null)}
-        onAcceptStack={computed.overlayStackId ? actionHandlers.handleAcceptClick : (computed.extendingBuildId ? actionHandlers.handleExtendAcceptClick : undefined)}
-        onCancelStack={computed.overlayStackId ? actions.cancelTemp : (computed.extendingBuildId ? actionHandlers.handleDeclineExtend : undefined)}
+        activeStackId={overlayStackId || extendingBuildId}
+        activeStackType={overlayStackId ? 'temp_stack' : (extendingBuildId ? 'extend_build' : null)}
+        onAcceptStack={overlayStackId ? actionHandlers.handleAcceptClick : (extendingBuildId ? actionHandlers.handleExtendAcceptClick : undefined)}
+        onCancelStack={overlayStackId ? actions.cancelTemp : (extendingBuildId ? actionHandlers.handleDeclineExtend : undefined)}
         showEndTurnButton={modals.showEndTurnButton}
         onEndTurn={handleEndTurn}
         // Sound effect for card contact
@@ -749,9 +774,8 @@ onTimeout: () => {
           actions.recall(recallId);
         }}
       />
-      {console.log('[GameBoard] pendingShiya passed to PlayerHandArea:', gameState.pendingShiya, 'my playerNumber:', playerNumber)}
 
-      <DragGhost 
+      <DragGhost
         draggingCard={dragOverlay.draggingCard}
         ghostStyle={dragOverlay.ghostStyle}
       />
@@ -768,17 +792,11 @@ onTimeout: () => {
           capturePositions={drag.capturePilePositions.current}
         />
       )}
-      {console.log('[DRAG 4] Ghost render state', {
-        isDragging: opponentDrag?.isDragging,
-        card: opponentDrag?.card ? `${opponentDrag.card?.rank}${opponentDrag.card?.suit}` : null,
-        position: opponentDrag?.position,
-        tableBounds: getTableBounds(),
-      })}
 
       <GameModals
         showPlayModal={modals.showPlayModal}
         selectedTempStack={modals.selectedTempStack}
-        playerHand={computed.myHand as TableCard[]}
+        playerHand={myHand as TableCard[]}
         teamCapturedBuilds={gameState.teamCapturedBuilds}
         playerNumber={playerNumber}
         players={gameState.players}
@@ -788,7 +806,7 @@ onTimeout: () => {
         showStealModal={modals.showStealModal}
         stealTargetCard={modals.stealTargetCard}
         stealTargetStack={modals.stealTargetStack}
-        onConfirmSteal={() => actionHandlers.handleConfirmSteal(computed.myHand as TableCard[])}
+        onConfirmSteal={() => actionHandlers.handleConfirmSteal(myHand as TableCard[])}
         onCancelSteal={modals.closeStealModal}
         onStealCompleted={modals.onStealCompleted}
         // Pass game state for modals that need it
@@ -836,8 +854,6 @@ onTimeout: () => {
 
       {/* Recall is triggered via double-tap on teammate's capture pile - no modal needed */}
 
-    
-      
       {/* GameOverModal - Tournament winner display */}
       <GameOverModal
         visible={shouldShowStandardGameOver}
@@ -869,14 +885,18 @@ onTimeout: () => {
         onBackToMenu={onBackToMenu}
       />
 
-{/* Tournament Winner Modal - shown on top of GameOverModal when player wins tournament */}
-      {gameState.tournamentMode === 'knockout' && 
-       isTournamentComplete && 
+      {/* Tournament Winner Modal - shown on top of GameOverModal when player wins tournament */}
+      {gameState.tournamentMode === 'knockout' &&
+       isTournamentComplete &&
        isLocalPlayerWinner && (
           <TournamentWinnerModal
             visible={showTournamentWinner}
             winnerName={`Player ${playerNumber + 1}`}
-            tournamentScore={gameState.tournamentScores?.[gameState.players?.[playerNumber]?.userId]}
+            tournamentScore={
+              gameState.players?.[playerNumber]?.userId
+                ? gameState.tournamentScores?.[gameState.players[playerNumber].userId!]
+                : undefined
+            }
             onClose={() => setShowTournamentWinner(false)}
           />
         )}
