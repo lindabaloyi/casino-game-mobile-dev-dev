@@ -9,62 +9,19 @@
  */
 
 import React from 'react';
+import type { GameOverData } from '../../shared/game/multiplayer.types';
 import { View, Text, StyleSheet, Modal, Animated, ViewStyle, TextStyle } from 'react-native';
 
 import {
   GAME_OVER_COLORS,
   GAME_OVER_SIZES,
   GAME_OVER_LAYOUT,
-} from '../../shared/config/gameOverStyles';
+} from './gameOverStyles';
 
 import { useGameOverModal } from './useGameOverModal';
 import PlayerCard from './PlayerCard';
 import TeamCard from './TeamCard';
 import GameOverButtons from './GameOverButtons';
-
-interface PlayerBreakdown {
-  totalCards: number;
-  spadeCount: number;
-  cardPoints: number;
-  spadeBonus: number;
-  cardCountBonus: number;
-  totalScore: number;
-  tenDiamondCount: number;
-  tenDiamondPoints: number;
-  twoSpadeCount: number;
-  twoSpadePoints: number;
-  aceCount: number;
-  acePoints: number;
-}
-
-interface TeamBreakdown {
-  totalCards: number;
-  spadeCount: number;
-  cardPoints: number;
-  spadeBonus: number;
-  cardCountBonus: number;
-  totalScore: number;
-  tenDiamondCount: number;
-  tenDiamondPoints: number;
-  twoSpadeCount: number;
-  twoSpadePoints: number;
-  aceCount: number;
-  acePoints: number;
-  players: {
-    playerIndex: number;
-    totalCards: number;
-    spadeCount: number;
-    cardPoints: number;
-    spadeBonus: number;
-    cardCountBonus: number;
-    totalScore: number;
-  }[];
-}
-
-interface TeamScoreBreakdowns {
-  teamA: TeamBreakdown;
-  teamB: TeamBreakdown;
-}
 
 interface GameOverModalProps {
   visible: boolean;
@@ -73,8 +30,8 @@ interface GameOverModalProps {
   capturedCards?: number[];
   tableCardsRemaining?: number;
   deckRemaining?: number;
-  scoreBreakdowns?: PlayerBreakdown[];
-  teamScoreBreakdowns?: TeamScoreBreakdowns;
+  scoreBreakdowns?: GameOverData['scoreBreakdowns'];
+  teamScoreBreakdowns?: GameOverData['teamScoreBreakdowns'];
   isPartyMode?: boolean;
   isTournamentMode?: boolean;
   gameType?: string;

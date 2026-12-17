@@ -6,7 +6,7 @@
 
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { getTeamFromIndex } from '../../shared/game/team';
+import { getTeamFromIndex } from '../../shared/game/types';
 import { getTeamColors, getPlayerColors, TEAM_A_COLORS, TEAM_B_COLORS, type TeamColors } from '../../constants/teamColors';
 
 interface TurnStatusIndicatorProps {

@@ -4,41 +4,18 @@
  */
 
 import React from 'react';
+import type { GameOverData, MultiplayerTeamScoreBreakdown } from '../../shared/game/multiplayer.types';
 import { View, Text, StyleSheet, ViewStyle, TextStyle } from 'react-native';
 
 import {
   GAME_OVER_COLORS,
   GAME_OVER_SIZES,
   GAME_OVER_LAYOUT,
-} from '../../shared/config/gameOverStyles';
-
-interface TeamBreakdown {
-  totalCards: number;
-  spadeCount: number;
-  cardPoints: number;
-  spadeBonus: number;
-  cardCountBonus: number;
-  totalScore: number;
-  tenDiamondCount: number;
-  tenDiamondPoints: number;
-  twoSpadeCount: number;
-  twoSpadePoints: number;
-  aceCount: number;
-  acePoints: number;
-  players: {
-    playerIndex: number;
-    totalCards: number;
-    spadeCount: number;
-    cardPoints: number;
-    spadeBonus: number;
-    cardCountBonus: number;
-    totalScore: number;
-  }[];
-}
+} from './gameOverStyles';
 
 interface TeamCardProps {
   teamName: string;
-  team: TeamBreakdown | null;
+  team: MultiplayerTeamScoreBreakdown | null;
   teamScore: number;
 }
 

@@ -10,7 +10,7 @@ import {
   GAME_OVER_COLORS,
   GAME_OVER_SIZES,
   GAME_OVER_LAYOUT,
-} from '../../shared/config/gameOverStyles';
+} from './gameOverStyles';
 
 interface GameOverButtonsProps {
   isTournamentMode: boolean;

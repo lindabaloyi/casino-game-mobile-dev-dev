@@ -69,7 +69,8 @@ export default function StatsScreen() {
         losses: stats.losses || 0,
       };
     }
-    return stats.modeStats?.[selectedMode] || { games: 0, wins: 0, losses: 0 };
+    const modeKey = selectedMode as Exclude<ModeId, 'all'>;
+    return stats.modeStats?.[modeKey] || { games: 0, wins: 0, losses: 0 };
   }, [stats, selectedMode]);
 
   // Calculate win rate for selected mode

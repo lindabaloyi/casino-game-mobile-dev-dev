@@ -14,10 +14,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { ModalSurface } from './ModalSurface';
+import { ModalSurface } from './core/ModalSurface';
 import { PlayingCard } from '../cards/PlayingCard';
 import { Card } from '../../shared/game/types';
-import { getTeamButtonStyle } from './ModalDesignSystem';
+import { getTeamButtonStyle } from './core/ModalDesignSystem';
 
 interface StealBuildModalProps {
   visible: boolean;

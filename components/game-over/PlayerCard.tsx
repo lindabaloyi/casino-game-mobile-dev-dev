@@ -4,34 +4,20 @@
  */
 
 import React from 'react';
+import type { GameOverData } from '../../shared/game/multiplayer.types';
 import { View, Text, StyleSheet, ViewStyle, TextStyle } from 'react-native';
 
 import {
   GAME_OVER_COLORS,
   GAME_OVER_SIZES,
   GAME_OVER_LAYOUT,
-} from '../../shared/config/gameOverStyles';
-
-interface PlayerBreakdown {
-  totalCards: number;
-  spadeCount: number;
-  cardPoints: number;
-  spadeBonus: number;
-  cardCountBonus: number;
-  totalScore: number;
-  tenDiamondCount: number;
-  tenDiamondPoints: number;
-  twoSpadeCount: number;
-  twoSpadePoints: number;
-  aceCount: number;
-  acePoints: number;
-}
+} from './gameOverStyles';
 
 interface PlayerCardProps {
   playerIndex: number;
   playerName: string;
   score: number;
-  breakdown?: PlayerBreakdown;
+  breakdown?: NonNullable<GameOverData['scoreBreakdowns']>[number];
 }
 
 export function PlayerCard({ playerIndex, playerName, score, breakdown }: PlayerCardProps) {

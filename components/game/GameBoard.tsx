@@ -14,6 +14,11 @@
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
+import {
+  GameOverModal,
+  TournamentWinnerModal,
+  MotorAchievementModal,
+} from '../game-over';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as NavigationBar from 'expo-navigation-bar';
 import type { MultiplayerGameState as GameState } from '../../shared/game/multiplayer.types';
@@ -32,20 +37,20 @@ import { useCaptureSound } from '../../hooks/audio';
 import { useSound } from '../../hooks/audio';
 import { useTournamentStatus } from '../../hooks/game';
 
-import { TableArea } from '../table/TableArea';
+import { TableArea } from '../table';
 import { PlayerHandArea } from './PlayerHandArea';
 import { GameModals } from './GameModals';
 import { DragGhost } from './DragGhost';
 import { OpponentGhostCard } from './OpponentGhostCard';
 import { ErrorBanner } from '../shared/ErrorBanner';
 import { Card as TableCard } from '../../shared/game/types';
-import { GameOverModal } from '../modals/GameOverModal';
-import { TournamentWinnerModal } from '../game-over/TournamentWinnerModal';
-import { MotorAchievementModal } from '../game-over/MotorAchievementModal';
+
+
+
 import { HomeMenuButton } from './HomeMenuButton';
-import { OpponentProfileModal } from '../modals/OpponentProfileModal';
+import { OpponentProfileModal } from '../modals';
 import { useOpponentInfo } from '../../hooks/multiplayer';
-import { areTeammates, isPartyGame } from '../../shared/game/team';
+import { areTeammates, isPartyGame } from '../../shared/game/types';
 import { CornerTimer } from './CornerTimer';
 import { RoundIndicator } from './RoundIndicator';
 import { TurnStatusIndicator } from './TurnStatusIndicator';

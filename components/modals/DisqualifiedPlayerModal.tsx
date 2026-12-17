@@ -9,7 +9,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Modal, Animated, TouchableOpacity, ViewStyle, TextStyle } from 'react-native';
-import { ModalSurface } from './ModalSurface';
+import { ModalSurface } from './core/ModalSurface';
 
 interface PlayerBreakdown {
   totalCards: number;

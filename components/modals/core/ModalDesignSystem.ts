@@ -9,7 +9,7 @@
  */
 
 import { ViewStyle, TextStyle } from 'react-native';
-import { TEAM_A_COLORS, TEAM_B_COLORS, getTeamColors, isTeamA, isTeamB, type TeamColors } from '../../constants/teamColors';
+import { TEAM_A_COLORS, TEAM_B_COLORS, getTeamColors, isTeamA, isTeamB, type TeamColors } from '../../../constants/teamColors';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // DIMENSIONS
@@ -79,7 +79,7 @@ export const MODAL_TYPOGRAPHY = {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // BUTTON STYLES
-// ────────────────────────────────────────────────────────────────────────────��
+// ────────────────────────────────────────────────────────────────────────────
 
 export const MODAL_BUTTONS = {
   // Base button style

@@ -12,7 +12,7 @@
 
 import React, { useState } from 'react';
 import { StyleSheet, View, Text, ActivityIndicator } from 'react-native';
-import { GameBoard } from '../components/game/GameBoard';
+import { GameBoard } from '../components/game';
 import { useLocalGame, GameState } from '../hooks/game/useLocalGame';
 import { useCpuEngine } from '../hooks/game/useCpuEngine';
 import { useRouter } from 'expo-router';

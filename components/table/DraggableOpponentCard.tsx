@@ -11,7 +11,7 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { PlayingCard } from '../cards/PlayingCard';
 import { Card } from '../../shared/game/types';
 import { OpponentDragState } from '../../hooks/multiplayer';
-import { areTeammates } from '../../shared/game/team';
+import { areTeammates } from '../../shared/game/types';
 import { CARD_WIDTH, CARD_HEIGHT } from '../../constants/cardDimensions';
 
 export interface DraggableOpponentCardProps {

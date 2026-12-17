@@ -12,7 +12,7 @@
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { GameBoard } from '../game/GameBoard';
+import { GameBoard } from '../game';
 import { useTournamentStatus } from '../../hooks/game';
 import { SpectatorView, QualificationReviewModal } from '../tournament';
 import type { MultiplayerGameState as GameState, GameOverData } from '../../shared/game/multiplayer.types';
