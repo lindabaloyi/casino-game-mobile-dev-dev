@@ -7,7 +7,7 @@
  * - Leave rooms
  * - Handle room events (created, joined, updated, error)
  * 
- * Does NOT handle game state - that's useGameState's job.
+ * Does NOT handle game state - that's useGameStateSync's job.
  */
 
 import { useState, useEffect, useRef, useCallback } from 'react';

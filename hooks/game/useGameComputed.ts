@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { GameState } from '../useGameState';
+import { MultiplayerGameState } from '../../shared/game/multiplayer.types';
 import { TempStack, BuildStack } from '../../shared/game/types';
 import { areTeammates } from '../../shared/game/team';
 
-export function useGameComputed(gameState: GameState, playerNumber: number) {
+export function useGameComputed(gameState: MultiplayerGameState, playerNumber: number) {
   const isMyTurn = useMemo(() => 
     gameState.currentPlayer === playerNumber,
     [gameState.currentPlayer, playerNumber]

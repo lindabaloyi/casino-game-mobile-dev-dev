@@ -18,7 +18,7 @@ import {
   CapturePileBounds,
   CapturedCardBounds,
 } from '../../hooks/useDrag';
-import { OpponentDragState } from '../../hooks/useGameState';
+import { OpponentDragState } from '../../hooks/multiplayer';
 import { usePlayerTeam } from '../../hooks/usePlayerTeam';
 import { CapturePile } from './CapturePile';
 

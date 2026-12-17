@@ -16,6 +16,8 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Socket } from 'socket.io-client';
+import type { Card } from '../../shared/game/types';
+export type { Card } from '../../shared/game/types';
 
 // Import player profile for win/loss tracking
 import { usePlayerProfile } from '../usePlayerProfile';
@@ -23,196 +25,18 @@ import { useGameReady } from './useGameReady';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-export interface Card {
-  rank: string;
-  suit: string;
-  value: number;
-}
-
 // Shiya Recall interface
 // Transient recall offers created when a teammate captures a build where Shiya was activated
 // These are ephemeral - they expire after a short time (typically 4 seconds)
-export interface ShiyaRecall {
-  stackId: string;
-  value: number;
-  base?: number;
-  need?: number;
-  buildType?: 'sum' | 'diff';
-  capturedBy: number;        // Player index who captured the build
-  originalOwner: number;     // Player index who originally owned the build
-  buildCards: Card[];       // Cards in the captured build
-  captureCards: Card[];     // Cards used to capture
-  expiresAt: number;        // Timestamp when recall expires
-}
+import type {
+  GameOverData,
+  MultiplayerGameState,
+  ShiyaRecall,
+} from '../../shared/game/multiplayer.types';
 
-export interface GameState {
-  gameId?: number; // Set when received from server (via game-start event)
-  deck: Card[];
-  gameMode?: 'two-hands' | 'party' | 'three-hands' | 'four-hands' | 'tournament';
-  players: {
-    id: number;
-    name: string;
-    hand: Card[];
-    captures: Card[];
-    score: number;
-    team?: 'A' | 'B';
-    buildStacks?: {
-      owner: number;
-      value: number;
-      cards: Card[];
-      cardsMap: Record<string, Card>;
-      name: string;
-      buildType: 'solo' | 'extendable';
-      stackType: 'build';
-      stackId?: string;
-      shiyaActive?: boolean;
-    }[];
-  }[];
-  table: Card[];
-  tableCards: Card[];
-  currentPlayer: number;
-  round: number;
-  scores: number[];
-  teamScores: [number, number];
-  playerCount: number;
-  turnCounter: number;
-  moveCount: number;
-  gameOver: boolean;
-  roundEndReason?: 'cards_depleted' | 'max_moves' | 'all_cards_played' | 'all_players_acted';
-  roundPlayers?: Record<number, {
-    playerId: number;
-    turnStarted: boolean;
-    turnEnded: boolean;
-    actionTriggered: boolean;
-    actionCompleted: boolean;
-  }>;
-  // Party mode (2v2): Track builds that can be rebuilt by each player
-  // teamCapturedBuilds[playerIndex] = builds that THIS PLAYER can rebuild
-  // Only the OTHER teammate (not the original builder) can rebuild
-  // Example: If Player 2 builds and opponent captures, Player 3 gets the entry
-  teamCapturedBuilds?: { 
-    [playerIndex: number]: { value: number; originalOwner: number; capturedBy: number; stackId: string; cards: any[] }[]
-  };
-  // Shiya Recall offers - supports multiple recalls per player using stackId as key
-  // Key = player index who can accept the recall, then stackId
-  // This is separate from teamCapturedBuilds because it represents transient notifications, not persistent team assets
-  shiyaRecalls?: {
-    [playerIndex: number]: {
-      [stackId: string]: ShiyaRecall;
-    };
-  };
-  // Pending shiya button - shows on action strip when teammate captures with matching card
-  pendingShiya?: { playerIndex: number; recallId: string; expiresAt: number } | null;
-  // Tournament mode (knockout)
-  tournamentMode?: 'knockout' | null;
-  tournamentPhase?: 'QUALIFYING' | 'SEMI_FINAL' | 'FINAL_SHOWDOWN' | 'COMPLETED' | null;
-  tournamentRound?: number;
-  playerStatuses?: { [playerId: string]: 'ACTIVE' | 'ELIMINATED' | 'SPECTATOR' | 'WINNER' };
-  tournamentScores?: { [playerId: string]: number };
-  eliminationOrder?: string[];
-  finalShowdownHandsPlayed?: number;
-  finalShowdownScores?: { [playerId: string]: number };
-  qualifiedPlayers?: string[];
-  qualificationScores?: { [playerId: string]: { totalPoints: number; cardPoints: number; tenDiamondPoints: number; twoSpadePoints: number; acePoints: number; spadeBonus: number; cardCountBonus: number; rank?: number } };
-}
+export type { ShiyaRecall } from '../../shared/game/multiplayer.types';
 
-export interface GameOverData {
-  winner: number;
-  finalScores: number[];
-  capturedCards?: number[];
-  tableCardsRemaining?: number;
-  deckRemaining?: number;
-  isPartyMode?: boolean; // NEW: tells frontend if party mode (teams) or free-for-all
-  // Tournament-specific data
-  isTournamentMode?: boolean;
-  playerStatuses?: { [playerId: string]: 'ACTIVE' | 'ELIMINATED' | 'SPECTATOR' | 'WINNER' };
-  qualifiedPlayers?: string[];
-  tournamentPhase?: 'QUALIFYING' | 'SEMI_FINAL' | 'FINAL' | 'FINAL_SHOWDOWN' | 'COMPLETED';
-  qualificationScores?: { [playerId: string]: { totalPoints: number; cardPoints: number; tenDiamondPoints: number; twoSpadePoints: number; acePoints: number; spadeBonus: number; cardCountBonus: number; rank?: number } };
-  // Tournament transition data
-  nextGameId?: number;
-  nextPhase?: string;
-  transitionType?: 'auto' | 'manual';
-  countdownSeconds?: number;
-  eliminatedPlayers?: string[];
-  // Tournament ranking debug info
-  rankings?: string[]; // Player IDs in rank order (best first)
-  tieBreakReason?: string; // Explain tie-break if applicable
-  previousWinner?: string; // Previous hand winner userId
-
-  scoreBreakdowns?: {
-    totalCards: number;
-    spadeCount: number;
-    cardPoints: number;
-    spadeBonus: number;
-    cardCountBonus: number;
-    totalScore: number;
-    cards: {
-      rank: string;
-      suit: string;
-      value: number;
-      display: string;
-      points: number;
-    }[];
-    // Detailed breakdown by card type
-    tenDiamondCount: number;
-    tenDiamondPoints: number;
-    twoSpadeCount: number;
-    twoSpadePoints: number;
-    aceCount: number;
-    acePoints: number;
-  }[];
-  // Team score breakdowns for 4-player mode
-  teamScoreBreakdowns?: {
-    teamA: {
-      totalCards: number;
-      spadeCount: number;
-      cardPoints: number;
-      spadeBonus: number;
-      cardCountBonus: number;
-      totalScore: number;
-      tenDiamondCount: number;
-      tenDiamondPoints: number;
-      twoSpadeCount: number;
-      twoSpadePoints: number;
-      aceCount: number;
-      acePoints: number;
-      players: {
-        playerIndex: number;
-        totalCards: number;
-        spadeCount: number;
-        cardPoints: number;
-        spadeBonus: number;
-        cardCountBonus: number;
-        totalScore: number;
-      }[];
-    };
-    teamB: {
-      totalCards: number;
-      spadeCount: number;
-      cardPoints: number;
-      spadeBonus: number;
-      cardCountBonus: number;
-      totalScore: number;
-      tenDiamondCount: number;
-      tenDiamondPoints: number;
-      twoSpadeCount: number;
-      twoSpadePoints: number;
-      aceCount: number;
-      acePoints: number;
-      players: {
-        playerIndex: number;
-        totalCards: number;
-        spadeCount: number;
-        cardPoints: number;
-        spadeBonus: number;
-        cardCountBonus: number;
-        totalScore: number;
-      }[];
-    };
-  };
-}
-
+export type GameState = MultiplayerGameState;
 export interface UseGameStateSyncResult {
   /** Current game state from server */
   gameState: GameState | null;
@@ -612,3 +436,9 @@ export function useGameStateSync(socket: Socket | null): UseGameStateSyncResult 
 }
 
 export default useGameStateSync;
+
+
+
+
+
+export type { GameOverData } from '../../shared/game/multiplayer.types';

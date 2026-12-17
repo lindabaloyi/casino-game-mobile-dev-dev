@@ -11,7 +11,7 @@ import { StyleSheet, View } from 'react-native';
 import { CardBounds, TempStackBounds, BuildStackBounds, CapturedCardBounds, CapturePileBounds } from '../../hooks/useDrag';
 import { Card, TempStack, BuildStack, TableItem, isLooseCard, isTempStack, isBuildStack, AnyStack } from '../../shared/game/types';
 import { CapturedCardsView } from './CapturedCardsView';
-import { OpponentDragState } from '../../hooks/useGameState';
+import { OpponentDragState } from '../../hooks/multiplayer';
 
 // Layout components
 import { TableGrid } from './layout/TableGrid';

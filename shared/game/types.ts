@@ -39,7 +39,7 @@ export interface Player {
   captures: Card[];
   score: number;
   team?: 'A' | 'B';
-  buildStacks?: Card[];
+  buildStacks?: BuildStack[];
   userId?: string;
 }
 
@@ -106,8 +106,4 @@ export function isAnyStack(item: TableItem): item is TempStack | BuildStack {
 
 export function isLooseCard(item: TableItem): item is Card {
   return !isAnyStack(item);
-}
-// ── Card utilities ──────────────────────────────────────────────────────────
-export function isRedSuit(suit: string): boolean {
-  return suit.toLowerCase() === 'hearts' || suit.toLowerCase() === 'diamonds';
 }

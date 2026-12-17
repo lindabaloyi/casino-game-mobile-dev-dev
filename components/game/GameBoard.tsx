@@ -16,7 +16,8 @@ import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as NavigationBar from 'expo-navigation-bar';
-import { GameState, OpponentDragState } from '../../hooks/useGameState';
+import type { MultiplayerGameState as GameState } from '../../shared/game/multiplayer.types';
+import type { OpponentDragState } from '../../hooks/multiplayer/useOpponentDrag';
 import { useDrag } from '../../hooks/useDrag';
 import { useDragOverlay } from '../../hooks/drag/useDragOverlay';
 import { useModalManager } from '../../hooks/game/useModalManager';

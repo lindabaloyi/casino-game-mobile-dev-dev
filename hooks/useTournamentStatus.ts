@@ -6,7 +6,7 @@
  */
 
 import { useMemo } from 'react';
-import { GameState, QualificationScore } from './useGameState';
+import { MultiplayerGameState, QualificationScore } from '../shared/game/multiplayer.types';
 
 interface TournamentStatus {
   isInTournament: boolean;
@@ -28,18 +28,18 @@ interface TournamentStatus {
 
 export interface UseTournamentStatusOptions {
   /** The game state from the parent component's useMultiplayerGame hook */
-  gameState: GameState | null;
+  gameState: MultiplayerGameState | null;
   playerIndex: number;
 }
 
 export function useTournamentStatus(options: UseTournamentStatusOptions): TournamentStatus;
-export function useTournamentStatus(gameState: GameState | null, playerIndex: number): TournamentStatus;
+export function useTournamentStatus(gameState: MultiplayerGameState | null, playerIndex: number): TournamentStatus;
 export function useTournamentStatus(
-  gameStateOrOptions: GameState | null | UseTournamentStatusOptions,
+  gameStateOrOptions: MultiplayerGameState | null | UseTournamentStatusOptions,
   playerIndex?: number
 ): TournamentStatus {
   // Handle both call signatures
-  let gameState: GameState | null;
+  let gameState: MultiplayerGameState | null;
   let index: number;
   
   if (gameStateOrOptions && 'gameState' in gameStateOrOptions) {
@@ -48,7 +48,7 @@ export function useTournamentStatus(
     index = gameStateOrOptions.playerIndex;
   } else {
     // Called with positional args: useTournamentStatus(gameState, playerIndex)
-    gameState = gameStateOrOptions as GameState | null;
+    gameState = gameStateOrOptions as MultiplayerGameState | null;
     // FIXED: Handle null playerIndex for eliminated players
     index = playerIndex ?? -1;
   }

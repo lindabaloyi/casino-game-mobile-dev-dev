@@ -7,7 +7,7 @@
  */
 
 import { useMemo, useCallback } from 'react';
-import type { GameState } from './useGameState';
+import type { MultiplayerGameState } from '../shared/game/multiplayer.types';
 import {
   getTeamFromIndex,
   getPlayerPositionLabel,
@@ -54,7 +54,7 @@ export interface UsePartyTeamReturn {
  * @param playerNumber - The player number from parent component's useMultiplayerGame hook
  */
 export function usePartyTeam(
-  gameState: GameState | null, 
+  gameState: MultiplayerGameState | null, 
   playerNumber: number | null
 ): UsePartyTeamReturn {
 

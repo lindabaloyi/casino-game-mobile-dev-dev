@@ -10,7 +10,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { PlayingCard } from '../cards/PlayingCard';
 import { Card } from '../../shared/game/types';
-import { OpponentDragState } from '../../hooks/useGameState';
+import { OpponentDragState } from '../../hooks/multiplayer';
 import { areTeammates } from '../../shared/game/team';
 import { CARD_WIDTH, CARD_HEIGHT } from '../../constants/cardDimensions';
 

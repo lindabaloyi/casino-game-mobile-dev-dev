@@ -5,7 +5,7 @@
  * Clean separation:
  * - useSocketConnection: connection lifecycle
  * - useRoom: room lifecycle (create/join/leave)
- * - useGameState: game state (game-start, game-update)
+ * - useGameStateSync: canonical multiplayer game state
  */
 
 import React, { useEffect, useState, useCallback } from 'react';
@@ -24,7 +24,7 @@ import { GameRoomContainer } from '../components/lobby/GameRoomContainer';
 import { ErrorScreen } from '../components/lobby/ErrorScreen';
 import { useSocketConnection, useOpponentDrag } from '../hooks/multiplayer';
 import { useRoom } from '../hooks/useRoom';
-import { useGameState } from '../hooks/useGameState';
+import { useGameStateSync } from '../hooks/multiplayer';
 import { useSoundContext } from '../hooks/useSoundContext';
 import { MODE_CONFIG, GameMode } from '../utils/modeConfig';
 
@@ -87,7 +87,7 @@ export default function OnlinePlayScreen() {
   const room = useRoom(socket, { roomCode: roomCodeParam });
 
   // Game state - listens for game-start, game-update
-  const game = useGameState(socket);
+  const game = useGameStateSync(socket);
 
   const opponentDrag = useOpponentDrag(socket);
 

@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { GameState } from '../useGameState';
+import { MultiplayerGameState } from '../../shared/game/multiplayer.types';
 
 export interface RoundPlayerTurnStatus {
   turnStarted: boolean;
@@ -27,7 +27,7 @@ export interface RoundInfo {
   playerTurnStatus?: Record<number, RoundPlayerTurnStatus>;
 }
 
-export function useGameRound(gameState: GameState | null): RoundInfo {
+export function useGameRound(gameState: MultiplayerGameState | null): RoundInfo {
   const [roundInfo, setRoundInfo] = useState<RoundInfo>(() => ({
     roundNumber: 1,
     isActive: true,

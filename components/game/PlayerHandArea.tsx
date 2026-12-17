@@ -14,12 +14,9 @@ import React, { useMemo,  useCallback, useState, useEffect, memo } from 'react';
 import { FlatList, StyleSheet, View, useWindowDimensions, TouchableOpacity, Text } from 'react-native';
 import { DraggableHandCard } from '../cards/DraggableHandCard';
 import { DropBounds } from '../../hooks/useDrag';
-import type {
-  Card,
-    GameState,
-  TableItem,
-  OpponentDragState,
-} from '../../hooks/useGameState';
+import type { Card, TableItem } from '../../shared/game/types';
+import type { MultiplayerGameState as GameState } from '../../shared/game/multiplayer.types';
+import type { OpponentDragState } from '../../hooks/multiplayer';
 import { CARD_WIDTH, CARD_HEIGHT } from '../../constants/cardDimensions';
 
 interface Props {

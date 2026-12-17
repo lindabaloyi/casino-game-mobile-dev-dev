@@ -19,7 +19,7 @@ import Animated, {
   Easing
 } from 'react-native-reanimated';
 import { PlayingCard } from '../cards/PlayingCard';
-import { Card } from '../../hooks/useGameState';
+import type { Card } from '../../shared/game/types';
 import { denormalizePosition, TableBounds } from '../../shared/coordinates';
 
 import { CARD_WIDTH, CARD_HEIGHT } from '../../constants/cardDimensions';

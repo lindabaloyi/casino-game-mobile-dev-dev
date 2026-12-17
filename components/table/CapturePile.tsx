@@ -10,7 +10,7 @@ import { TouchableOpacity , StyleSheet, Text, View } from 'react-native';
 import { PlayingCard } from '../cards/PlayingCard';
 import { DraggableOpponentCard } from './DraggableOpponentCard';
 import { Card } from '../../shared/game/types';
-import { OpponentDragState } from '../../hooks/useGameState';
+import { OpponentDragState } from '../../hooks/multiplayer';
 import { CapturePileBounds } from '../../hooks/useDrag';
 import { type TeamColors } from '../../constants/teamColors';
 import { CARD_WIDTH, CARD_HEIGHT } from '../../constants/cardDimensions';

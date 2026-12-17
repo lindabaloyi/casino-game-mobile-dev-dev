@@ -5,7 +5,7 @@
  */
 
 import { useMemo } from 'react';
-import type { Card } from '../useGameState';
+import type { Card } from '../../shared/game/types';
 
 interface UseBuildDisplayValueProps {
   /** Build value (target) */

@@ -9,7 +9,6 @@
 import React, { useEffect, memo } from 'react';
 import { View, Image, StyleSheet, useWindowDimensions } from 'react-native';
 import { getCardImage, preloadCardImages } from './cardImageMap';
-import { isRedSuit } from '../../shared/game/types';
 import { CARD_WIDTH, CARD_HEIGHT } from '../../constants/cardDimensions';
 
 // ── Types ────────────────────────────────────────────────────────────────────

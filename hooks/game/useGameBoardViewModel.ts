@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { GameState } from '../useGameState';
+import { MultiplayerGameState } from '../../shared/game/multiplayer.types';
 import { useGameComputed } from './useGameComputed';
 
 export interface GameBoardViewModel {
@@ -28,7 +28,7 @@ export interface GameBoardViewModel {
 }
 
 export function useGameBoardViewModel(
-  gameState: GameState,
+  gameState: MultiplayerGameState,
   playerNumber: number
 ): GameBoardViewModel {
   const computed = useGameComputed(gameState, playerNumber);

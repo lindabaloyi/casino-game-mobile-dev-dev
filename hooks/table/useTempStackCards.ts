@@ -4,7 +4,7 @@
  */
 
 import { useMemo } from 'react';
-import type { Card, TempStack } from '../useGameState';interface UseTempStackCardsResult {
+import type { Card, TempStack } from '../../shared/game/types';interface UseTempStackCardsResult {
   /** Bottom card (highest value, base of stack) */
   bottom: Card | undefined;
   /** Top card (most recently added) */
