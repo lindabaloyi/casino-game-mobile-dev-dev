@@ -9,7 +9,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { CardBounds, TempStackBounds, BuildStackBounds, CapturedCardBounds, CapturePileBounds } from '../../hooks/useDrag';
-import { Card, TempStack, BuildStack, TableItem, isLooseCard, isTempStack, isBuildStack, AnyStack } from './types';
+import { Card, TempStack, BuildStack, TableItem, isLooseCard, isTempStack, isBuildStack, AnyStack } from '../../shared/game/types';
 import { CapturedCardsView } from './CapturedCardsView';
 import { OpponentDragState } from '../../hooks/useGameState';
 
@@ -53,7 +53,11 @@ interface Props {
 
   // Hit detection (from useDrag, forwarded to DraggableLooseCard → DraggableTableCard)
   findCardAtPoint:     (x: number, y: number, excludeId?: string) => { id: string; card: Card } | null;
-  findTempStackAtPoint:(x: number, y: number) => { stackId: string; owner: number } | null;
+  findTempStackAtPoint: (x: number, y: number) => {
+    stackId: string;
+    owner: number;
+    stackType: 'temp_stack' | 'build_stack';
+  } | null;  
   findBuildStackAtPoint:(x: number, y: number) => { stackId: string; owner: number } | null;
 
   // Stack drop handlers - DUMB, just passes to GameBoard

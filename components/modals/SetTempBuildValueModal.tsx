@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import { ModalSurface } from './ModalSurface';
 import { PlayingCard } from '../cards/PlayingCard';
-import { Card } from '../../types';
+import { Card } from '../../shared/game/types';
 
 interface SetTempBuildValueModalProps {
   visible: boolean;

@@ -10,47 +10,17 @@
  *  - Shows action strip (Accept/Cancel) when there's a pending stack
  */
 
-import React, { useMemo, useRef, useCallback, useState, useEffect, memo } from 'react';
-import { FlatList, ScrollView, StyleSheet, View, useWindowDimensions, TouchableOpacity, Text } from 'react-native';
+import React, { useMemo,  useCallback, useState, useEffect, memo } from 'react';
+import { FlatList, StyleSheet, View, useWindowDimensions, TouchableOpacity, Text } from 'react-native';
 import { DraggableHandCard } from '../cards/DraggableHandCard';
 import { DropBounds } from '../../hooks/useDrag';
-import { TableItem } from '../table/types';
-import { OpponentDragState } from '../../hooks/useGameState';
-import { StackActionStrip } from '../table/StackActionStrip';
-import { areTeammates } from '../../shared/game/team';
+import type {
+  Card,
+    GameState,
+  TableItem,
+  OpponentDragState,
+} from '../../hooks/useGameState';
 import { CARD_WIDTH, CARD_HEIGHT } from '../../constants/cardDimensions';
-
-interface Card {
-  rank: string;
-  suit: string;
-  value: number;
-}
-
-interface BuildStack {
-  owner: number;
-  value: number;
-  cards: Card[];
-  cardsMap: Record<string, Card>;
-  name: string;
-  buildType: 'solo' | 'extendable';
-  stackType: 'build';
-  stackId?: string;
-  /** Whether Shiya is active on this build (party mode only) */
-  shiyaActive?: boolean;
-}
-
-interface Player {
-  hand: Card[];
-  captures: Card[];
-  score: number;
-  buildStacks?: BuildStack[];
-}
-
-interface GameState {
-  players: Player[];
-  playerCount: number;
-  table: TableItem[];
-}
 
 interface Props {
   hand: Card[];
@@ -60,7 +30,7 @@ interface Props {
   /** Find a specific table card under the finger — from useDrag */
   findCardAtPoint: (x: number, y: number) => { id: string; card: Card } | null;
   /** Find a stack at point — from useDrag */
-  findTempStackAtPoint: (x: number, y: number) => { stackId: string; owner: number } | null;
+  findTempStackAtPoint: (x: number, y: number) => { stackId: string; owner: number; stackType: 'temp_stack' | 'build_stack' } | null;
   findBuildStackAtPoint: (x: number, y: number) => { stackId: string; owner: number } | null;
   /** Table cards - needed for game logic */
   tableCards?: TableItem[];
@@ -303,7 +273,7 @@ function PlayerHandAreaImpl({
     ];
   }, [shouldCenterCards]);
 
-return (
+  return (
     <View style={[styles.container, { height: containerHeight, paddingLeft: centerOffset, paddingRight: centerOffset }]}>
       <FlatList
         horizontal
@@ -369,7 +339,7 @@ return (
         initialNumToRender={6}
         maxToRenderPerBatch={4}
         windowSize={5}
-removeClippedSubviews={true}
+        removeClippedSubviews={true}
       />
        
       {/* Action strip for pending stack - positioned on the right side */}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { TempStack } from '../types';
+import { TempStack } from '../../../shared/game/types';
 import { StackActionStrip } from '../StackActionStrip';
 
 interface StackOverlayProps {

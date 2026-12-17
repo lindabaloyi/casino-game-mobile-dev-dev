@@ -37,7 +37,7 @@ import { GameModals } from './GameModals';
 import { DragGhost } from './DragGhost';
 import { OpponentGhostCard } from './OpponentGhostCard';
 import { ErrorBanner } from '../shared/ErrorBanner';
-import { Card as TableCard } from '../../types';
+import { Card as TableCard } from '../../shared/game/types';
 import { GameOverModal } from '../modals/GameOverModal';
 import { TournamentWinnerModal } from '../game-over/TournamentWinnerModal';
 import { MotorAchievementModal } from '../game-over/MotorAchievementModal';
@@ -780,7 +780,10 @@ export function GameBoard({
         ghostStyle={dragOverlay.ghostStyle}
       />
 
-      {opponentDrag?.isDragging && (
+      {/* Opponent ghost card — only render when there's an actual card to show.
+          The extra `opponentDrag?.card` check narrows `opponentDrag.card`
+          from `Card | null` to `Card`, so the prop type matches. */}
+      {opponentDrag?.isDragging && opponentDrag?.card && (
         <OpponentGhostCard
           card={opponentDrag.card}
           position={opponentDrag.position}
@@ -939,5 +942,7 @@ const styles = StyleSheet.create({
     paddingTop: 0, // Removed - indicators now integrated onto board
   },
 });
+
+// ── Exports ────────────────────────────────────────────────────────────────────
 
 export default GameBoard;

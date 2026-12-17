@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, isLooseCard } from '../types';
+import { Card, isLooseCard } from '../../../shared/game/types';
 import { DraggableLooseCard } from '../DraggableLooseCard';
 import { CardBounds } from '../../../hooks/useDrag';
 

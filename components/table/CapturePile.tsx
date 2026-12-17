@@ -9,7 +9,7 @@ import { TouchableOpacity , StyleSheet, Text, View } from 'react-native';
 
 import { PlayingCard } from '../cards/PlayingCard';
 import { DraggableOpponentCard } from './DraggableOpponentCard';
-import { Card } from './types';
+import { Card } from '../../shared/game/types';
 import { OpponentDragState } from '../../hooks/useGameState';
 import { CapturePileBounds } from '../../hooks/useDrag';
 import { type TeamColors } from '../../constants/teamColors';
@@ -39,7 +39,11 @@ interface CapturePileProps {
   /** Find card at point callback */
   findCardAtPoint?: (x: number, y: number, excludeId?: string) => { id: string; card: Card } | null;
   /** Find temp stack at point callback */
-  findTempStackAtPoint?: (x: number, y: number) => { stackId: string; owner: number } | null;
+  findTempStackAtPoint?: (x: number, y: number) => {
+    stackId: string;
+    owner: number;
+    stackType: 'temp_stack' | 'build_stack';
+  } | null;
   /** Find build stack at point callback */
   findBuildStackAtPoint?: (x: number, y: number) => { stackId: string; owner: number } | null;
   /** Extend build callback */

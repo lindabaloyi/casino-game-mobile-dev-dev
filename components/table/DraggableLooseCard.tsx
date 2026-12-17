@@ -16,7 +16,7 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { CardBounds } from '../../hooks/useDrag';
-import { Card } from './types';
+import { Card } from '../../shared/game/types';
 import { DraggableTableCard } from './DraggableTableCard';
 
 // ── Props ─────────────────────────────────────────────────────────────────────

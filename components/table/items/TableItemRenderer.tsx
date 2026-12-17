@@ -1,5 +1,5 @@
 import React from 'react';
-import { TableItem, Card, TempStack, BuildStack, isLooseCard, isTempStack, isBuildStack } from '../types';
+import { TableItem, Card, TempStack, BuildStack, isLooseCard, isTempStack, isBuildStack } from '../../../shared/game/types';
 import { LooseCardItem } from './LooseCardItem';
 import { TempStackItem } from './TempStackItem';
 import { BuildStackItem } from './BuildStackItem';
@@ -18,7 +18,11 @@ interface TableItemRendererProps {
   registerBuildStack: (stackId: string, bounds: BuildStackBounds) => void;
   unregisterBuildStack: (stackId: string) => void;
   findCardAtPoint: (x: number, y: number, excludeId?: string) => { id: string; card: Card } | null;
-  findTempStackAtPoint: (x: number, y: number) => { stackId: string; owner: number } | null;
+  findTempStackAtPoint: (x: number, y: number) => {
+    stackId: string;
+    owner: number;
+    stackType: 'temp_stack' | 'build_stack';
+  } | null;
   findBuildStackAtPoint: (x: number, y: number) => { stackId: string; owner: number } | null;
   findCapturePileAtPoint?: (x: number, y: number) => CapturePileBounds | null;
   onDropOnBuildStack?: (card: Card, stackId: string, stackOwner: number, source: string) => void;

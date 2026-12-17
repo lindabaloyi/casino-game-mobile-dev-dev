@@ -4,9 +4,17 @@ export { CapturedCardsView, default as CapturedCardsViewDefault } from './Captur
 export { CapturePile } from './CapturePile';
 export { DraggableOpponentCard } from './DraggableOpponentCard';
 
-// Types
-export type { Card, TempStack, BuildStack, AnyStack, TableItem } from './types';
-export { isLooseCard, isTempStack, isBuildStack, isAnyStack } from './types';
+// Types - re-export from canonical shared game types
+export type { Card } from '../../shared/game/types';
+export type { Player } from '../../shared/game/types';
+export type { TempStack } from '../../shared/game/types';
+export type { BuildStack } from '../../shared/game/types';
+export type { TableItem } from '../../shared/game/types';
+export type { AnyStack } from '../../shared/game/types';
+export { isLooseCard } from '../../shared/game/types';
+export { isTempStack } from '../../shared/game/types';
+export { isBuildStack } from '../../shared/game/types';
+export { isAnyStack } from '../../shared/game/types';
 
 // Layout
 export { TableGrid } from './layout/TableGrid';

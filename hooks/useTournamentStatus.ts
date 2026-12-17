@@ -6,18 +6,7 @@
  */
 
 import { useMemo } from 'react';
-import type { GameState } from './useGameState';
-
-interface QualificationScore {
-  totalPoints: number;
-  cardPoints: number;
-  tenDiamondPoints: number;
-  twoSpadePoints: number;
-  acePoints: number;
-  spadeBonus: number;
-  cardCountBonus: number;
-  rank?: number;
-}
+import { GameState, QualificationScore } from './useGameState';
 
 interface TournamentStatus {
   isInTournament: boolean;
@@ -34,7 +23,7 @@ interface TournamentStatus {
   playerStatuses: { [playerId: string]: string };
   qualificationCountdown: number;
   qualifiedPlayers: string[];  // Now uses playerId strings!
-  qualificationScores: Record<string, number>;
+  qualificationScores: Record<string, QualificationScore>;
 }
 
 export interface UseTournamentStatusOptions {

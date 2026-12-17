@@ -6,9 +6,7 @@
 
 import { useMemo } from 'react';
 import { getBuildHint } from '../../shared/game/buildCalculator';
-import { TempStack, Card } from '../../types';
-import { getTeamFromIndex } from '../../shared/game/team';
-import { 
+import type { Card, TempStack } from '../useGameState';import { getTeamFromIndex } from '../../shared/game/team';import { 
   TEAM_A_COLORS, 
   TEAM_B_COLORS,
   getPlayerColors

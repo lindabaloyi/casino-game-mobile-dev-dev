@@ -1,4 +1,4 @@
-import { Card } from '../types';
+import { Card } from '../../../shared/game/types';
 
 interface OpponentDragState {
   isDragging: boolean;

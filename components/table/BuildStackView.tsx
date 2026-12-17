@@ -22,7 +22,7 @@ import React, { useCallback, useEffect, useRef, useMemo } from 'react';
 import { StyleSheet, View, TouchableOpacity, Text } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, runOnJS } from 'react-native-reanimated';
-import { BuildStack } from './types';
+import { Card, TempStack, BuildStack, isLooseCard, isTempStack, isBuildStack, AnyStack } from '../../shared/game/types';
 import { TempStackBounds, BuildStackBounds } from '../../hooks/useDrag';
 import { CARD_WIDTH, CARD_HEIGHT } from '../../constants/cardDimensions';
 import { useBuildDisplayValue } from '../../hooks/table/useBuildDisplayValue';
@@ -37,8 +37,7 @@ const BADGE_H      = 22;
 const STACK_PAD    = 0;
 
 // Re-export constants for backwards compatibility
-export { CANONICAL_PURPLE, PLAYER_1_GOLD, PLAYER_2_PURPLE } from '../../hooks/table/useBuildTeamInfo';
-
+export { PLAYER_1_GOLD, PLAYER_2_PURPLE } from '../../hooks/table/useBuildTeamInfo';
 // ── Props ─────────────────────────────────────────────────────────────────────
 
 interface Props {

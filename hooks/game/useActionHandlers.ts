@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { TempStack, BuildStack, Card } from '../../types';
+import { TempStack, BuildStack, Card } from '../../shared/game/types';
 import { useGameActions } from './useGameActions';
 import { useModalManager } from './useModalManager';
 

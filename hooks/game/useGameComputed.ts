@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { GameState } from '../useGameState';
-import { TempStack, BuildStack } from '../../types';
+import { TempStack, BuildStack } from '../../shared/game/types';
 import { areTeammates } from '../../shared/game/team';
 
 export function useGameComputed(gameState: GameState, playerNumber: number) {

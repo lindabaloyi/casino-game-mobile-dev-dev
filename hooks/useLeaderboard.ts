@@ -72,7 +72,8 @@ function mapToBackendMode(mode: GameMode): string {
     '2h': 'two-hands',
     '3h': 'three-hands',
     '4h': 'four-hands',
-    '4hp': 'party',  // 4-hand party mode
+    '4hp': 'party',       // 4-hand party mode
+    '4hk': 'tournament',  // 4H Knockout — backend tournament mode
   };
   return modeMap[mode] || 'two-hands';
 }

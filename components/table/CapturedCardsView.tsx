@@ -1,4 +1,3 @@
-
 /**
  * CapturedCardsView
  *
@@ -14,7 +13,7 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
 
-import { Card } from './types';
+import { Card } from '../../shared/game/types';
 import {
   CapturePileBounds,
   CapturedCardBounds,
@@ -46,7 +45,11 @@ interface CapturedCardsViewProps {
   findTempStackAtPoint?: (
     x: number,
     y: number
-  ) => { stackId: string; owner: number } | null;
+  ) => {
+    stackId: string;
+    owner: number;
+    stackType: 'temp_stack' | 'build_stack';
+  } | null;
 
   findBuildStackAtPoint?: (
     x: number,

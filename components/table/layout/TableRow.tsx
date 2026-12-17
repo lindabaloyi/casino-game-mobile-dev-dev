@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { TableItem } from '../types';
+import { TableItem } from '../../../shared/game/types';
 
 interface TableRowProps {
   items: TableItem[];

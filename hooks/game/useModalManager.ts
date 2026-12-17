@@ -4,7 +4,7 @@
  */
 
 import { useState, useCallback } from 'react';
-import { TempStack, BuildStack, Card } from '../../types';
+import { TempStack, BuildStack, Card } from '../../shared/game/types';
 
 export function useModalManager() {
   // Play modal (for accepting temp stacks)

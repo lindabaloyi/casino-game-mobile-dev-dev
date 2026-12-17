@@ -1,5 +1,5 @@
 import React from 'react';
-import { TempStack, BuildStack } from '../types';
+import { TempStack, BuildStack } from '../../../shared/game/types';
 import { StackActionStrip } from '../StackActionStrip';
 
 interface ExtensionOverlayProps {

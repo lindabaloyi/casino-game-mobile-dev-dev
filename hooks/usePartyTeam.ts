@@ -13,11 +13,13 @@ import {
   getPlayerPositionLabel,
   getPlayerTag,
   areTeammates,
-  getTeamColors as getTeamColorsFromTypes,
+} from '../shared/game/team';
+import {
+  getTeamColors,
   getOppositeTeamColors,
   type TeamId,
   type TeamColors,
-} from '../types/game.types';
+} from '../constants/teamColors';
 
 /**
  * Hook return type with team context information
@@ -68,7 +70,7 @@ export function usePartyTeam(
 
   const currentPlayerColors = useMemo(() => {
     if (!currentPlayerTeam) return null;
-    return getTeamColorsFromTypes(currentPlayerTeam);
+    return getTeamColors(currentPlayerTeam);
   }, [currentPlayerTeam]);
 
   const isPartyMode = useMemo(() => {
@@ -98,8 +100,8 @@ export function usePartyTeam(
     return currentPlayerIndex === playerIndex;
   }, [currentPlayerIndex]);
 
-  const getTeamColors = useCallback((teamId: TeamId): TeamColors => {
-    return getTeamColorsFromTypes(teamId);
+  const getTeamColorsCallback = useCallback((teamId: TeamId): TeamColors => {
+    return getTeamColors(teamId);
   }, []);
 
   const getOppositeColors = useCallback((teamId: TeamId): TeamColors => {
@@ -115,7 +117,7 @@ export function usePartyTeam(
     getPosition,
     isMyTeam,
     isMyTurn,
-    getTeamColors,
+    getTeamColors: getTeamColorsCallback,
     getOppositeColors,
   };
 }

@@ -1,50 +1,89 @@
+
 /**
- * useGameState - Simplified game state hook
+ * useGameState - Canonical multiplayer game state hook
  *
- * Single source of truth for game state types.
+ * Single source of truth for shared game state and table types.
+ *
  * Responsibilities:
  * - Listen for game-start events
  * - Listen for game-update events
- * - Provide game state to UI
+ * - Listen for game-over events
+ * - Provide canonical game state to UI
  * - Send game actions
+ * - Request state synchronisation
  */
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import type { Socket } from 'socket.io-client';
 
-// ── Types ──────────────────────────────────────────────────────────────────
+// ============================================================
+// SHARED GAME TYPES
+// ============================================================
 
-export interface Card {
-  rank: string;
-  suit: string;
-  value: number;
+import type {
+  Card,
+  Player,
+  TempStack,
+  BuildStack,
+  AnyStack,
+  TableItem,
+  PendingExtension,
+  PendingCapture,
+} from '../shared/game/types';
+
+export {
+  isTempStack,
+  isBuildStack,
+  isAnyStack,
+  isLooseCard,
+} from '../shared/game/types';
+
+export type {
+  Card,
+  Player,
+  TempStack,
+  BuildStack,
+  AnyStack,
+  TableItem,
+  PendingExtension,
+  PendingCapture,
+} from '../shared/game/types';
+// ============================================================
+// TOURNAMENT
+// ============================================================
+
+export interface QualificationScore {
+  totalPoints: number;
+  cardPoints: number;
+  tenDiamondPoints: number;
+  twoSpadePoints: number;
+  acePoints: number;
+  spadeBonus: number;
+  cardCountBonus: number;
+  rank?: number;
 }
 
-export interface Player {
-  id: number;
-  name: string;
-  hand: Card[];
-  captures: Card[];
-  score: number;
-  team?: 'A' | 'B';
-  buildStacks?: any[];
-  userId?: string;
-}
+// ============================================================
+// GAME STATE
+// ============================================================
 
 export interface GameState {
-  // Existing
   gameId?: number;
+
   deck: Card[];
   players: Player[];
-  table: Card[];
-  tableCards: Card[];
+
+  table: TableItem[];
+  tableCards: TableItem[];
+
   currentPlayer: number;
   round: number;
   scores: number[];
   playerCount: number;
+
   gameOver?: boolean;
 
-  // Tournament fields
+  // Tournament
   tournamentMode?: string;
   tournamentPhase?: string | null;
   playerStatuses?: Record<string, string>;
@@ -54,7 +93,7 @@ export interface GameState {
   tournamentScores?: Record<string, number>;
   qualifiedPlayers?: string[];
   qualificationCountdown?: number;
-  qualificationScores?: Record<string, number>;
+  qualificationScores?: Record<string, QualificationScore>;
 
   // Shiya / party
   pendingShiya?: any;
@@ -64,7 +103,7 @@ export interface GameState {
   turnCounter?: number;
   roundPlayers?: Record<string, any>;
 
-  // Misc read by GameBoard / hooks
+  // Miscellaneous
   gameMode?: string;
   teamScores?: [number, number];
   shiyaRecalls?: any;
@@ -72,46 +111,75 @@ export interface GameState {
   roundEndReason?: string;
 }
 
+// ============================================================
+// GAME OVER
+// ============================================================
+
 export interface GameOverData {
   winner: number;
   finalScores: number[];
+
   isPartyMode?: boolean;
   capturedCards?: number[];
   tableCardsRemaining?: number;
   deckRemaining?: number;
+
   scoreBreakdowns?: any[];
   teamScoreBreakdowns?: any;
+
   isTournamentMode?: boolean;
   playerStatuses?: Record<string, string>;
   qualifiedPlayers?: string[];
+
   nextGameId?: number;
   nextPhase?: string;
   transitionType?: 'auto' | 'manual';
   countdownSeconds?: number;
   eliminatedPlayers?: string[];
+
   gameType?: string;
   tournamentPhase?: string | null;
 }
 
+// ============================================================
+// OPPONENT DRAG STATE
+// ============================================================
+
 export interface OpponentDragState {
   isDragging: boolean;
-  card: any;
-  position: { x: number; y: number };
+  card: Card | null;
+  position: {
+    x: number;
+    y: number;
+  };
+
   targetType?: 'card' | 'stack' | 'temp_stack' | 'capture' | 'table';
   targetId?: string;
+
   source?: 'hand' | 'table' | 'captured';
   cardId?: string;
 }
+
+// ============================================================
+// HOOK RESULT
+// ============================================================
 
 export interface UseGameStateResult {
   gameState: GameState | null;
   gameOverData: GameOverData | null;
   playerNumber: number | null;
-  sendAction: (action: { type: string; payload?: Record<string, unknown> }) => void;
+
+  sendAction: (action: {
+    type: string;
+    payload?: Record<string, unknown>;
+  }) => void;
+
   requestSync: () => void;
 }
 
-// ── Hook ───────────────────────────────────────────────────────────────────
+// ============================================================
+// HOOK
+// ============================================================
 
 export function useGameState(socket: Socket | null): UseGameStateResult {
   const [gameState, setGameState] = useState<GameState | null>(null);
@@ -121,11 +189,18 @@ export function useGameState(socket: Socket | null): UseGameStateResult {
   const gameStartedRef = useRef(false);
 
   useEffect(() => {
-    if (!socket) return;
+    if (!socket) {
+      gameStartedRef.current = false;
+      setGameState(null);
+      setGameOverData(null);
+      setPlayerNumber(null);
+      return;
+    }
 
     const handleGameStart = (data: any) => {
       if (gameStartedRef.current) return;
-      if (data.gameState) {
+
+      if (data?.gameState) {
         gameStartedRef.current = true;
         setGameState(data.gameState);
         setPlayerNumber(data.playerNumber ?? 0);
@@ -133,7 +208,7 @@ export function useGameState(socket: Socket | null): UseGameStateResult {
       }
     };
 
-    const handleGameUpdate = (state: any) => {
+    const handleGameUpdate = (state: GameState) => {
       if (gameStartedRef.current && state) {
         setGameState(state);
       }
@@ -156,7 +231,10 @@ export function useGameState(socket: Socket | null): UseGameStateResult {
   }, [socket]);
 
   const sendAction = useCallback(
-    (action: { type: string; payload?: Record<string, unknown> }) => {
+    (action: {
+      type: string;
+      payload?: Record<string, unknown>;
+    }) => {
       socket?.emit('game-action', action);
     },
     [socket]
@@ -166,10 +244,19 @@ export function useGameState(socket: Socket | null): UseGameStateResult {
     socket?.emit('request-sync');
   }, [socket]);
 
-  return { gameState, gameOverData, playerNumber, sendAction, requestSync };
+  return {
+    gameState,
+    gameOverData,
+    playerNumber,
+    sendAction,
+    requestSync,
+  };
 }
 
-// Backward-compat alias (keeps old imports working)
+// ============================================================
+// BACKWARD COMPATIBILITY
+// ============================================================
+
 export { useGameState as useMultiplayerGame };
 
 export default useGameState;

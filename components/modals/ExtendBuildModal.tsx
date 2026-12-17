@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import { ModalSurface } from './ModalSurface';
 import { PlayingCard } from '../cards/PlayingCard';
-import { Card, BuildStack } from '../../types';
+import { Card, BuildStack } from '../../shared/game/types';
 
 interface ExtendBuildModalProps {
   visible: boolean;

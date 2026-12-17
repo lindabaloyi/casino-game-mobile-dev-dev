@@ -11,7 +11,7 @@
  */
 
 import { useMemo, useCallback } from 'react';
-import { Card, TempStack, BuildStack } from '../../types';
+import { Card, TempStack, BuildStack } from '../../shared/game/types';
 import { getBuildHint } from '../../shared/game/buildCalculator';
 
 export interface AutoCaptureResult {

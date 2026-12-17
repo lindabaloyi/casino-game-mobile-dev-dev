@@ -30,7 +30,7 @@
 const { ObjectId } = require('mongodb');
 const db = require('../db/connection');
 
-const { GAME_MODE_KEYS, MODE_ID_TO_KEY, MODE_KEY_TO_ID } = require('../../../shared/config/gameModes');
+const { GAME_MODE_KEYS } = require('../../../shared/config/gameModes');
 
 const COLLECTION_NAME = 'gameStats';
 

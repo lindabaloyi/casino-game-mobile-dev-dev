@@ -30,7 +30,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { PlayingCard } from './PlayingCard';
 import { DropBounds } from '../../hooks/useDrag';
-import { TableItem } from '../table/types';
+import { TableItem } from '../../shared/game/types';
 import { CARD_WIDTH, CARD_HEIGHT } from '../../constants/cardDimensions';
 
 // Card dimensions - using shared constants for consistency

@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
-import { TableItem } from '../types';
+import { TableItem } from '../../../shared/game/types';
 import { TableRow } from './TableRow';
 import { useTableLayout } from './useTableLayout';
 

@@ -7,7 +7,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { PlayingCard } from '../cards/PlayingCard';
-import { Card } from './types';
+import { Card } from '../../shared/game/types';
 import { CARD_WIDTH, CARD_HEIGHT } from '../../constants/cardDimensions';
 
 // ── Layout constants ──────────────────────────────────────────────────────────

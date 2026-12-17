@@ -7,7 +7,7 @@
  */
 
 import React from 'react';
-import { TempStack, Card, BuildStack } from '../../types';
+import { TempStack, Card, BuildStack } from '../../shared/game/types';
 import { PlayOptionsModal } from '../modals/PlayOptionsModal';
 import { StealBuildModal } from '../modals/StealBuildModal';
 import { ExtendBuildModal } from '../modals/ExtendBuildModal';

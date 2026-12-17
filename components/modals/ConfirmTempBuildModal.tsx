@@ -9,7 +9,7 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ModalSurface } from './ModalSurface';
 import { PlayingCard } from '../cards/PlayingCard';
-import { Card } from '../../types';
+import { Card } from '../../shared/game/types';
 
 interface TempStackInfo {
   stackId: string;
