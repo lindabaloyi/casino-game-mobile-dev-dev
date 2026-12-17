@@ -71,7 +71,7 @@ export async function getSocket(): Promise<Socket> {
       });
 
       return new Promise<Socket>((resolve, reject) => {
-socketInstance!.on('connect', () => {
+        socketInstance!.on('connect', () => {
           isConnected = true;
           connectionPromise = null;
           notifyListeners();
@@ -91,11 +91,6 @@ socketInstance!.on('connect', () => {
           connectionPromise = null;
           notifyListeners();
           reject(err);
-        });
-
-        socketInstance!.on('disconnect', () => {
-          isConnected = false;
-          notifyListeners();
         });
       });
     } catch (err) {

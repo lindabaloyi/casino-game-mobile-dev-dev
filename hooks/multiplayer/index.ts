@@ -37,9 +37,7 @@ export {
   type UseRoomResult,
 } from './useRoom';
 
-export {
-  useSocket,
-} from '../useSocket';
+
 
 export {
   useRoom as useRoomSimple,
