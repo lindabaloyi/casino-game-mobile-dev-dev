@@ -15,9 +15,9 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useFriends, FriendRequest } from '../../hooks/useFriends';
-import { useNotifications, Notification } from '../../hooks/useNotifications';
-import { AVATAR_OPTIONS } from '../../hooks/usePlayerProfile';
+import { useFriends, FriendRequest } from '../../hooks/player';
+import { useNotifications, Notification } from '../../hooks/notifications';
+import { AVATAR_OPTIONS } from '../../hooks/player';
 
 interface NotificationPanelProps {
   visible: boolean;
@@ -348,3 +348,4 @@ const styles = StyleSheet.create({
 });
 
 export default NotificationPanel;
+

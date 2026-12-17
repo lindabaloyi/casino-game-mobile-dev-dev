@@ -6,7 +6,7 @@
  */
 
 import { useMemo } from 'react';
-import { MultiplayerGameState, QualificationScore } from '../shared/game/multiplayer.types';
+import { MultiplayerGameState, QualificationScore } from '../../shared/game/multiplayer.types';
 
 interface TournamentStatus {
   isInTournament: boolean;

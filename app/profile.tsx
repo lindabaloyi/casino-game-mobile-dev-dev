@@ -21,9 +21,9 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MusicToggleButton } from '../components/ui/MusicToggleButton';
-import { usePlayerProfile, AVATAR_OPTIONS, AvatarId } from '../hooks/usePlayerProfile';
-import { useServerProfile } from '../hooks/useServerProfile';
-import { useAuth } from '../hooks/useAuth';
+import { usePlayerProfile, AVATAR_OPTIONS, AvatarId } from '../hooks/player';
+import { useServerProfile } from '../hooks/player';
+import { useAuth } from '../hooks/auth';
 
 // In-game color scheme - matching leaderboards/stats/friends
 const COLORS = {
@@ -769,3 +769,4 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
 });
+

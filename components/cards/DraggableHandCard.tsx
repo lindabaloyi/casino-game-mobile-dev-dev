@@ -29,7 +29,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { PlayingCard } from './PlayingCard';
-import { DropBounds } from '../../hooks/useDrag';
+import { DropBounds } from '../../hooks/drag';
 import { TableItem } from '../../shared/game/types';
 import { CARD_WIDTH, CARD_HEIGHT } from '../../constants/cardDimensions';
 

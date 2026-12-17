@@ -6,8 +6,8 @@
  */
 
 import { useState, useCallback, useEffect } from 'react';
-import { useFriends, Friend } from './useFriends';
-import { useAuth } from './useAuth';
+import { useFriends, Friend } from '../player';
+import { useAuth } from '../auth';
 
 // Get the socket URL from environment or use default
 const SOCKET_URL = process.env.EXPO_PUBLIC_SOCKET_URL || 'http://localhost:3001';
@@ -124,3 +124,4 @@ export function useOpponentInfo(): UseOpponentInfoResult {
 }
 
 export default useOpponentInfo;
+

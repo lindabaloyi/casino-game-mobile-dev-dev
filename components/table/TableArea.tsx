@@ -8,7 +8,7 @@
 
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { CardBounds, TempStackBounds, BuildStackBounds, CapturedCardBounds, CapturePileBounds } from '../../hooks/useDrag';
+import { CardBounds, TempStackBounds, BuildStackBounds, CapturedCardBounds, CapturePileBounds } from '../../hooks/drag';
 import { Card, TempStack, BuildStack, TableItem, isLooseCard, isTempStack, isBuildStack, AnyStack } from '../../shared/game/types';
 import { CapturedCardsView } from './CapturedCardsView';
 import { OpponentDragState } from '../../hooks/multiplayer';

@@ -6,7 +6,7 @@
 
 import { useEffect, useCallback, useRef } from 'react';
 import { View } from 'react-native';
-import { TempStackBounds } from '../useDrag';
+import { TempStackBounds } from '../drag';
 
 interface UseStackRegistrationProps {
   stackId: string;

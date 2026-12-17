@@ -5,9 +5,9 @@
 
 import { useState, useMemo } from 'react';
 import { useRouter } from 'expo-router';
-import { usePlayerProfile, AVATAR_OPTIONS } from '../../hooks/usePlayerProfile';
-import { useAuth } from '../../hooks/useAuth';
-import { useNotifications } from '../../hooks/useNotifications';
+import { usePlayerProfile, AVATAR_OPTIONS } from '../../hooks/player';
+import { useAuth } from '../../hooks/auth';
+import { useNotifications } from '../../hooks/notifications';
 import { GameModeOption } from './PlayOnlineMenu';
 
 export interface HomeScreenHandlers {
@@ -228,3 +228,5 @@ export function useHomeScreen(): HomeScreenState & HomeScreenHandlers {
 }
 
 export default useHomeScreen;
+
+

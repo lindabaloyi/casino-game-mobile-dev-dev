@@ -5,8 +5,8 @@
  */
 
 import { useMemo } from 'react';
-import { getTeamFromIndex, areTeammates } from '../shared/game/team';
-import { TEAM_A_COLORS, TEAM_B_COLORS, getPlayerColors, type TeamColors } from '../constants/teamColors';
+import { getTeamFromIndex, areTeammates } from '../../shared/game/team';
+import { TEAM_A_COLORS, TEAM_B_COLORS, getPlayerColors, type TeamColors } from '../../constants/teamColors';
 
 type GameMode = 'two-hands' | 'three-hands' | 'party' | 'four-hands' | 'tournament' | undefined;
 

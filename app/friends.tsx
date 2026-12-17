@@ -15,11 +15,11 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useFriends } from '../hooks/useFriends';
-import { useUserSearch } from '../hooks/useUserSearch';
+import { useFriends } from '../hooks/player';
+import { useUserSearch } from '../hooks/player';
 import { FriendsList } from '../components/friends/FriendsList';
 import { PlayerSearch } from '../components/friends/PlayerSearch';
-import { AVATAR_OPTIONS } from '../hooks/usePlayerProfile';
+import { AVATAR_OPTIONS } from '../hooks/player';
 
 // Helper to get avatar emoji from local avatar ID
 const getAvatarEmoji = (avatarId: string | undefined) => {

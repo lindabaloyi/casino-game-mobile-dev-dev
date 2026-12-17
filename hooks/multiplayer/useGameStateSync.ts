@@ -20,7 +20,7 @@ import type { Card } from '../../shared/game/types';
 export type { Card } from '../../shared/game/types';
 
 // Import player profile for win/loss tracking
-import { usePlayerProfile } from '../usePlayerProfile';
+import { usePlayerProfile } from '../player';
 import { useGameReady } from './useGameReady';
 
 // ── Types ─────────────────────────────────────────────────────────────────────

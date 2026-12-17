@@ -12,7 +12,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { Socket } from 'socket.io-client';
-import { GameMode } from '../utils/modeConfig';
+import { GameMode } from '../../utils/modeConfig';
 
 export interface LobbyPlayer {
   userId: string;

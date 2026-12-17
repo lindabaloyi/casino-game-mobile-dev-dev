@@ -5,8 +5,8 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Socket } from 'socket.io-client';
-import { useAuth } from './useAuth';
-import { getSocket, onSocketStateChange, getCurrentSocket } from './multiplayer/socketManager';
+import { useAuth } from '../auth';
+import { getSocket, onSocketStateChange, getCurrentSocket } from '../multiplayer/socketManager';
 
 export interface Notification {
   id: string;
@@ -146,3 +146,5 @@ export function useNotifications(refreshFriends: () => Promise<void> = async () 
 }
 
 export default useNotifications;
+
+

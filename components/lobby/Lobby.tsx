@@ -21,8 +21,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Socket } from 'socket.io-client';
 import { PlayerCard } from './PlayerCard';
 import { GameMode, ModeConfig } from '../../utils/modeConfig';
-import { useLobby } from '../../hooks/useLobby';
-import { getAvatarEmoji, getPingColor, getPingIcon } from '../../hooks/useLobbyHelpers';
+import { useLobby } from '../../hooks/multiplayer';
+import { getAvatarEmoji, getPingColor, getPingIcon } from '../../hooks/multiplayer';
 
 interface LobbyProps {
   mode: GameMode;

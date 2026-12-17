@@ -16,7 +16,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, runOnJS } from 'react-native-reanimated';
 import { PlayingCard } from '../cards/PlayingCard';
 import { TempStack } from '../../shared/game/types';
-import { TempStackBounds, CapturePileBounds } from '../../hooks/useDrag';
+import { TempStackBounds, CapturePileBounds } from '../../hooks/drag';
 import { getStackConfig } from '../../constants/stackActions';
 import { CARD_WIDTH, CARD_HEIGHT } from '../../constants/cardDimensions';
 import { useStackRegistration } from '../../hooks/table/useStackRegistration';

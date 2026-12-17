@@ -17,8 +17,8 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useUserSearch } from '../../hooks/useUserSearch';
-import { AVATAR_OPTIONS } from '../../hooks/usePlayerProfile';
+import { useUserSearch } from '../../hooks/player';
+import { AVATAR_OPTIONS } from '../../hooks/player';
 
 interface SearchPlayersModalProps {
   visible: boolean;

@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
-import { useSoundContext } from '../../hooks/useSoundContext';
+import { useSoundContext } from '../../hooks/audio';
 
 export function MusicToggleButton() {
   const { isMusicMuted, toggleMusicMute } = useSoundContext();
@@ -37,3 +37,4 @@ const styles = StyleSheet.create({
 });
 
 export default MusicToggleButton;
+

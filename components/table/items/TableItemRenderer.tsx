@@ -3,7 +3,7 @@ import { TableItem, Card, TempStack, BuildStack, isLooseCard, isTempStack, isBui
 import { LooseCardItem } from './LooseCardItem';
 import { TempStackItem } from './TempStackItem';
 import { BuildStackItem } from './BuildStackItem';
-import { CardBounds, TempStackBounds, BuildStackBounds, CapturePileBounds } from '../../../hooks/useDrag';
+import { CardBounds, TempStackBounds, BuildStackBounds, CapturePileBounds } from '../../../hooks/drag';
 
 interface TableItemRendererProps {
   item: TableItem;

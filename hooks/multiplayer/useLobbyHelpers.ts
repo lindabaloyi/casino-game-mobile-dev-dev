@@ -7,7 +7,7 @@
  * Extracted to replace redundant useLobbyMock hook.
  */
 
-import { AVATAR_OPTIONS } from './usePlayerProfile';
+import { AVATAR_OPTIONS } from '../player';
 
 export const getAvatarEmoji = (avatarId: string): string => {
   const avatar = AVATAR_OPTIONS.find(a => a.id === avatarId);

@@ -16,8 +16,8 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { usePlayerProfile } from '../hooks/usePlayerProfile';
-import { usePlayerStats, ModeStats } from '../hooks/usePlayerStats';
+import { usePlayerProfile } from '../hooks/player';
+import { usePlayerStats, ModeStats } from '../hooks/player';
 
 import { GAME_MODES } from '../shared/config/gameModes';
 

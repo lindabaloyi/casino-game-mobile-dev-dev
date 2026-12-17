@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
-import { SoundProvider } from '../hooks/useSoundContext';
+import { SoundProvider } from '../hooks/audio';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 export const unstable_settings = {
@@ -60,3 +60,4 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   );
 }
+

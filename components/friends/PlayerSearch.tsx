@@ -15,8 +15,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useUserSearch, SearchResult } from '../../hooks/useUserSearch';
-import { AVATAR_OPTIONS } from '../../hooks/usePlayerProfile';
+import { useUserSearch, SearchResult } from '../../hooks/player';
+import { AVATAR_OPTIONS } from '../../hooks/player';
 
 // In-game color scheme - matching leaderboards.tsx
 const COLORS = {

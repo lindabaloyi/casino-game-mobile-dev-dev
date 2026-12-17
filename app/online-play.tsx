@@ -22,10 +22,13 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Lobby } from '../components/lobby/Lobby';
 import { GameRoomContainer } from '../components/lobby/GameRoomContainer';
 import { ErrorScreen } from '../components/lobby/ErrorScreen';
-import { useSocketConnection, useOpponentDrag } from '../hooks/multiplayer';
-import { useRoom } from '../hooks/useRoom';
-import { useGameStateSync } from '../hooks/multiplayer';
-import { useSoundContext } from '../hooks/useSoundContext';
+import {
+  useSocketConnection,
+  useOpponentDrag,
+  useRoom,
+  useGameStateSync,
+} from '../hooks/multiplayer';
+import { useSoundContext } from '../hooks/audio';
 import { MODE_CONFIG, GameMode } from '../utils/modeConfig';
 
 export const options = {
@@ -219,3 +222,4 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
 });
+

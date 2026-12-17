@@ -15,7 +15,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { AVATAR_OPTIONS } from '../../hooks/usePlayerProfile';
+import { AVATAR_OPTIONS } from '../../hooks/player';
 
 interface OpponentProfileModalProps {
   /** Whether the modal is visible */

@@ -1,7 +1,7 @@
 import React from 'react';
 import { BuildStack } from '../../../shared/game/types';
 import { BuildStackView } from '../BuildStackView';
-import { CapturePileBounds, BuildStackBounds } from '../../../hooks/useDrag';
+import { CapturePileBounds, BuildStackBounds } from '../../../hooks/drag';
 
 interface BuildStackItemProps {
   stack: BuildStack;

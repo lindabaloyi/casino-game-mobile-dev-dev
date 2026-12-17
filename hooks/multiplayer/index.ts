@@ -37,8 +37,19 @@ export {
   type UseRoomResult,
 } from './useRoom';
 
-
+export {
+  useGameReady,
+} from './useGameReady';
+export {
+  useOpponentInfo,
+} from './useOpponentInfo';
 
 export {
-  useRoom as useRoomSimple,
-} from '../useRoom';
+  useLobby,
+} from './useLobby';
+
+export {
+  getAvatarEmoji,
+  getPingColor,
+  getPingIcon,
+} from './useLobbyHelpers';

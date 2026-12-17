@@ -15,9 +15,9 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useAuth } from '../../hooks/useAuth';
-import { useFriends } from '../../hooks/useFriends';
-import { AVATAR_OPTIONS } from '../../hooks/usePlayerProfile';
+import { useAuth } from '../../hooks/auth';
+import { useFriends } from '../../hooks/player/useFriends';
+import { AVATAR_OPTIONS } from '../../hooks/player/usePlayerProfile';
 
 // Get the socket URL from environment or use default
 const SOCKET_URL = process.env.EXPO_PUBLIC_SOCKET_URL || 'http://localhost:3001';
@@ -542,3 +542,5 @@ const styles = StyleSheet.create({
     marginTop: 100,
   },
 });
+
+

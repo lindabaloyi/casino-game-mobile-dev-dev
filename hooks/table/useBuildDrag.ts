@@ -7,7 +7,7 @@ import { useCallback, useRef } from 'react';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, runOnJS, SharedValue } from 'react-native-reanimated';
 import { BuildStack } from '../../shared/game/types';
-import { CapturePileBounds } from '../useDrag';
+import { CapturePileBounds } from '../drag';
 
 interface UseBuildDragProps {
   /** The build stack being dragged */

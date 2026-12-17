@@ -4,7 +4,7 @@
  */
 
 import { useState, useCallback } from 'react';
-import { useAuth } from './useAuth';
+import { useAuth } from '../auth';
 
 // Get the socket URL from environment or use default
 const SOCKET_URL = process.env.EXPO_PUBLIC_SOCKET_URL || 'http://localhost:3001';
@@ -130,3 +130,4 @@ export function useUserSearch(): UseUserSearchResult {
 }
 
 export default useUserSearch;
+

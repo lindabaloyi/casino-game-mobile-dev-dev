@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card, isLooseCard } from '../../../shared/game/types';
 import { DraggableLooseCard } from '../DraggableLooseCard';
-import { CardBounds } from '../../../hooks/useDrag';
+import { CardBounds } from '../../../hooks/drag';
 
 interface LooseCardItemProps {
   card: Card;

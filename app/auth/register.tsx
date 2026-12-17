@@ -16,7 +16,7 @@ import {
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AuthInput, AuthButton } from '../../components/auth';
-import { useAuth } from '../../hooks/useAuth';
+import { useAuth } from '../../hooks/auth';
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -235,3 +235,4 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
 });
+

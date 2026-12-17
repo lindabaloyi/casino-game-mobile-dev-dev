@@ -7,19 +7,19 @@
  */
 
 import { useMemo, useCallback } from 'react';
-import type { MultiplayerGameState } from '../shared/game/multiplayer.types';
+import type { MultiplayerGameState } from '../../shared/game/multiplayer.types';
 import {
   getTeamFromIndex,
   getPlayerPositionLabel,
   getPlayerTag,
   areTeammates,
-} from '../shared/game/team';
+} from '../../shared/game/team';
 import {
   getTeamColors,
   getOppositeTeamColors,
   type TeamId,
   type TeamColors,
-} from '../constants/teamColors';
+} from '../../constants/teamColors';
 
 /**
  * Hook return type with team context information

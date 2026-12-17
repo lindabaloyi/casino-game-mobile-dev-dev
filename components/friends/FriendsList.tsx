@@ -13,8 +13,8 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useFriends, Friend } from '../../hooks/useFriends';
-import { AVATAR_OPTIONS } from '../../hooks/usePlayerProfile';
+import { useFriends, Friend } from '../../hooks/player';
+import { AVATAR_OPTIONS } from '../../hooks/player';
 
 // In-game color scheme - matching leaderboards.tsx
 const COLORS = {

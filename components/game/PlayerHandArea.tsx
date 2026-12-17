@@ -13,7 +13,7 @@
 import React, { useMemo,  useCallback, useState, useEffect, memo } from 'react';
 import { FlatList, StyleSheet, View, useWindowDimensions, TouchableOpacity, Text } from 'react-native';
 import { DraggableHandCard } from '../cards/DraggableHandCard';
-import { DropBounds } from '../../hooks/useDrag';
+import { DropBounds } from '../../hooks/drag';
 import type { Card, TableItem } from '../../shared/game/types';
 import type { MultiplayerGameState as GameState } from '../../shared/game/multiplayer.types';
 import type { OpponentDragState } from '../../hooks/multiplayer';

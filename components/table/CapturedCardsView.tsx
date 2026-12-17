@@ -17,9 +17,9 @@ import { Card } from '../../shared/game/types';
 import {
   CapturePileBounds,
   CapturedCardBounds,
-} from '../../hooks/useDrag';
+} from '../../hooks/drag';
 import { OpponentDragState } from '../../hooks/multiplayer';
-import { usePlayerTeam } from '../../hooks/usePlayerTeam';
+import { usePlayerTeam } from '../../hooks/game';
 import { CapturePile } from './CapturePile';
 
 interface CapturedCardsViewProps {

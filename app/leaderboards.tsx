@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useLeaderboard, GameMode } from '../hooks/useLeaderboard';
+import { useLeaderboard, GameMode } from '../hooks/player';
 
 // In-game color scheme - matching friends/game-modes pages
 const COLORS = {
