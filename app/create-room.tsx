@@ -3,7 +3,7 @@ import { StyleSheet, View, Text, TouchableOpacity, ActivityIndicator, Alert } fr
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSocketConnection, useRoom } from '../hooks/multiplayer';
-import type { GameMode } from '../hooks/multiplayer/useRoom';
+import type { GameMode } from '../hooks/multiplayer/room/useRoom';
 
 export const options = {
   headerShown: false,

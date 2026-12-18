@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { TURN_TIMER_DURATION, LOW_TIME_THRESHOLD } from '../../hooks/game/useTurnTimer';
+import { TURN_TIMER_DURATION, LOW_TIME_THRESHOLD } from '../../hooks/game/timers/useTurnTimer';
 
 interface TurnTimerProps {
   /** Time remaining in seconds */

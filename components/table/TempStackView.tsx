@@ -19,9 +19,9 @@ import { TempStack } from '../../shared/game/types';
 import { TempStackBounds, CapturePileBounds } from '../../hooks/drag';
 import { getStackConfig } from '../../constants/stackActions';
 import { CARD_WIDTH, CARD_HEIGHT } from '../../constants/cardDimensions';
-import { useStackRegistration } from '../../hooks/table/useStackRegistration';
-import { useTempStackCards } from '../../hooks/table/useTempStackCards';
-import { useTempStackDisplay } from '../../hooks/table/useTempStackDisplay';
+import { useStackRegistration } from '../../hooks/table/stacks/useStackRegistration';
+import { useTempStackCards } from '../../hooks/table/stacks/useTempStackCards';
+import { useTempStackDisplay } from '../../hooks/table/stacks/useTempStackDisplay';
 import { BuildValueBadge } from './components/BuildValueBadge';
 import { TypeBadge } from './components/TypeBadge';
 

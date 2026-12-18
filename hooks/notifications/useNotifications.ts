@@ -5,7 +5,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../auth';
-import { onSocketStateChange, getCurrentSocket } from '../multiplayer/socketManager';
+import { onSocketStateChange, getCurrentSocket } from '../multiplayer/socket/socketManager';
 
 export interface Notification {
   id: string;

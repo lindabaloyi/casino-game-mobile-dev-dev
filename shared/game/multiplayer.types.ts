@@ -52,6 +52,17 @@ export type MultiplayerGameMode =
   | 'party'
   | 'tournament';
 
+export interface PendingChoice {
+  card: Card;
+  buildValue?: number;
+  buildCards?: Card[];
+  extendedTarget?: number;
+  stackId: string;
+  showStealOnly?: boolean;
+  playerIndex: number;
+  buildOwner: number;
+}
+
 export interface MultiplayerGameState {
   gameId?: number;
   deck: Card[];
@@ -100,7 +111,7 @@ export interface MultiplayerGameState {
     expiresAt: number;
   } | null;
 
-  pendingChoice?: any;
+  pendingChoice?: PendingChoice | null;
 
   qualificationCountdown?: number;
 
@@ -202,3 +213,4 @@ export interface MultiplayerTeamScoreBreakdown {
     totalScore: number;
   }[];
 }
+

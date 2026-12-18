@@ -16,8 +16,8 @@ import {
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../hooks/auth';
-import { useFriends } from '../../hooks/player/useFriends';
-import { AVATAR_OPTIONS } from '../../hooks/player/usePlayerProfile';
+import { useFriends } from '../../hooks/player/social/useFriends';
+import { AVATAR_OPTIONS } from '../../hooks/player/profile/usePlayerProfile';
 
 // Get the socket URL from environment or use default
 const SOCKET_URL = process.env.EXPO_PUBLIC_SOCKET_URL || 'http://localhost:3001';

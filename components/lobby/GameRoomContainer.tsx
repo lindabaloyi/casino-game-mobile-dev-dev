@@ -15,7 +15,7 @@ import { GameBoard } from '../game';
 import { useTournamentStatus } from '../../hooks/game';
 import { SpectatorView, QualificationReviewModal } from '../tournament';
 import type { MultiplayerGameState as GameState, GameOverData } from '../../shared/game/multiplayer.types';
-import type { OpponentDragState } from '../../hooks/multiplayer/useOpponentDrag';
+import type { OpponentDragState } from '../../hooks/multiplayer/opponents/useOpponentDrag';
 
 export interface GameRoomContainerProps {
   gameState: GameState;

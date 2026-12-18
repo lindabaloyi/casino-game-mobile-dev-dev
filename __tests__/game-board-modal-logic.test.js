@@ -15,15 +15,15 @@ jest.mock('../../hooks/drag/useDragOverlay', () => ({
   useDragOverlay: () => ({})
 }));
 
-jest.mock('../../hooks/game/useModalManager', () => ({
+jest.mock('../../hooks/game/ui/useModalManager', () => ({
   useModalManager: () => ({})
 }));
 
-jest.mock('../../hooks/game/useGameActions', () => ({
+jest.mock('../../hooks/game/actions/useGameActions', () => ({
   useGameActions: () => ({})
 }));
 
-jest.mock('../../hooks/game/useGameComputed', () => ({
+jest.mock('../../hooks/game/state/useGameComputed', () => ({
   useGameComputed: () => ({
     isMyTurn: false,
     canPlay: false,
@@ -31,25 +31,25 @@ jest.mock('../../hooks/game/useGameComputed', () => ({
   })
 }));
 
-jest.mock('../../hooks/game/useGameRound', () => ({
+jest.mock('../../hooks/game/state/useGameRound', () => ({
   useGameRound: () => ({
     roundInfo: { isOver: false, currentRound: 1 }
   })
 }));
 
-jest.mock('../../hooks/game/useDragHandlers', () => ({
+jest.mock('../../hooks/game/interactions/useDragHandlers', () => ({
   useDragHandlers: () => ({})
 }));
 
-jest.mock('../../hooks/game/useActionHandlers', () => ({
+jest.mock('../../hooks/game/actions/useActionHandlers', () => ({
   useActionHandlers: () => ({})
 }));
 
-jest.mock('../../hooks/game/useTableBounds', () => ({
+jest.mock('../../hooks/game/layout/useTableBounds', () => ({
   useTableBounds: () => ({})
 }));
 
-jest.mock('../../hooks/game/useTurnTimer', () => ({
+jest.mock('../../hooks/game/timers/useTurnTimer', () => ({
   useTurnTimer: () => ({})
 }));
 

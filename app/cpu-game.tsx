@@ -13,8 +13,8 @@
 import React from 'react';
 import { StyleSheet, View, Text, ActivityIndicator } from 'react-native';
 import { GameBoard } from '../components/game';
-import { useLocalGame } from '../hooks/game/useLocalGame';
-import { useCpuEngine } from '../hooks/game/useCpuEngine';
+import { useLocalGame } from '../hooks/game/state/useLocalGame';
+import { useCpuEngine } from '../hooks/game/cpu/useCpuEngine';
 
 export const options = {
   headerShown: false,

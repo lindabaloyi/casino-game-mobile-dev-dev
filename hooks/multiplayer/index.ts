@@ -14,7 +14,7 @@ export {
   type GameMode,
   type UseSocketConnectionOptions,
   type UseSocketConnectionResult,
-} from './useSocketConnection';
+} from './socket/useSocketConnection';
 
 export {
   useGameStateSync,
@@ -22,34 +22,29 @@ export {
   type GameState,
   type GameOverData,
   type UseGameStateSyncResult,
-} from './useGameStateSync';
+} from './game/useGameStateSync';
 
 export {
   useOpponentDrag,
   type OpponentDragState,
   type UseOpponentDragResult,
-} from './useOpponentDrag';
+} from './opponents/useOpponentDrag';
 
 export {
   useRoom,
   type GameMode as RoomGameMode,
   type RoomState,
   type UseRoomResult,
-} from './useRoom';
+} from './room/useRoom';
 
-export {
-  useGameReady,
-} from './useGameReady';
-export {
-  useOpponentInfo,
-} from './useOpponentInfo';
+export { useGameReady } from './game/useGameReady';
 
-export {
-  useLobby,
-} from './useLobby';
+export { useOpponentInfo } from './opponents/useOpponentInfo';
+
+export { useLobby } from './lobby/useLobby';
 
 export {
   getAvatarEmoji,
   getPingColor,
   getPingIcon,
-} from './useLobbyHelpers';
+} from './lobby/useLobbyHelpers';

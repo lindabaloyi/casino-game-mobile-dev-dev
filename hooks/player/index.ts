@@ -1,39 +1,23 @@
 /**
  * Player Hooks
  *
- * Client-side player responsibilities:
- * - Local player profile and avatar management
- * - Player statistics
- * - Server profile synchronisation
- * - Player search
- * - Friends and friend requests
+ * Profile, statistics, social features, and player search.
  */
 
 export {
   usePlayerProfile,
   AVATAR_OPTIONS,
   type AvatarId,
-} from './usePlayerProfile';
+} from './profile/usePlayerProfile';
+
+export {
+  useServerProfile,
+} from './profile/useServerProfile';
 
 export {
   usePlayerStats,
   type ModeStats,
-} from './usePlayerStats';
-
-export {
-  useServerProfile,
-} from './useServerProfile';
-
-export {
-  useUserSearch,
-  type SearchResult,
-} from './useUserSearch';
-
-export {
-  useFriends,
-  type Friend,
-  type FriendRequest,
-} from './useFriends';
+} from './stats/usePlayerStats';
 
 export {
   useLeaderboard,
@@ -41,8 +25,19 @@ export {
   type LeaderboardResponse,
   type UseLeaderboardResult,
   type GameMode as LeaderboardGameMode,
-} from './useLeaderboard';
+} from './stats/useLeaderboard';
 
 export {
   type GameMode,
-} from './useLeaderboard';
+} from './stats/useLeaderboard';
+
+export {
+  useFriends,
+  type Friend,
+  type FriendRequest,
+} from './social/useFriends';
+
+export {
+  useUserSearch,
+  type SearchResult,
+} from './search/useUserSearch';
