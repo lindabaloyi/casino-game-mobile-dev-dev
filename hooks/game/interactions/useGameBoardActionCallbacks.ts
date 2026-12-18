@@ -92,9 +92,8 @@ export function useGameBoardActionCallbacks({
     handleQuitGame,
     handleShiya,
     handleTransitionToNextGame,
+    handleConfirmSteal,
+    handleConfirmCapture,
+    handleConfirmExtendChoice,
   };
 }
-
-
-
-

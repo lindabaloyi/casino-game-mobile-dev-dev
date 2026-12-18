@@ -14,6 +14,7 @@ const QueueManager = require("./QueueManager");
 const SocketRegistry = require("./SocketRegistry");
 const CleanupScheduler = require("./CleanupScheduler");
 const GameFactory = require("./GameFactory");
+const MatchmakingCoordinator = require("./MatchmakingCoordinator");
 
 class UnifiedMatchmakingService {
   constructor(gameManager, io = null) {
@@ -23,6 +24,13 @@ class UnifiedMatchmakingService {
     this.queueManager = new QueueManager(gameManager);
     this.socketRegistry = new SocketRegistry();
     this.gameFactory = new GameFactory(gameManager);
+
+    this.matchmakingCoordinator = new MatchmakingCoordinator(
+      gameManager,
+      this.queueManager,
+      this.socketRegistry,
+      this.gameFactory
+    );
 
     this.cleanupScheduler = new CleanupScheduler(
       this.queueManager,
@@ -57,227 +65,41 @@ class UnifiedMatchmakingService {
   }
 
   // --------------------------------------------------
-  // REGISTRY CLEANUP
+  // --------------------------------------------------
+  // MATCHMAKING COORDINATION
   // --------------------------------------------------
 
-  /**
-   * Remove registry entries for sockets that are no longer
-   * waiting and have not been assigned to a game.
-   *
-   * This handles stale entries removed by QueueManager
-   * during matchmaking itself.
-   */
   _cleanupOrphanedQueueMappings() {
-    let removed = 0;
-
-    for (const [socketId, info] of this.socketRegistry.socketGameMap) {
-      if (
-        info &&
-        info.gameId == null &&
-        !this.queueManager.isInQueue(socketId)
-      ) {
-        this.socketRegistry.delete(socketId);
-        removed++;
-      }
-    }
-
-    if (removed > 0) {
-      console.log(
-        `[Matchmaking] Removed ${removed} orphaned queue mapping(s)`
-      );
-    }
-
-    return removed;
+    return this.matchmakingCoordinator._cleanupOrphanedQueueMappings();
   }
 
-  // --------------------------------------------------
-  // ADD PLAYER TO QUEUE
-  // --------------------------------------------------
-
   addToQueue(socket, gameType, userId = null) {
-    console.log(
-      '[Matchmaking] addToQueue called:',
-      { socketId: socket?.id, gameType, userId }
-    );
-
-    // Validate game type.
-    if (!this.queueManager.waitingQueues[gameType]) {
-      console.error(`[Matchmaking] Invalid game type: ${gameType}`);
-      return null;
-    }
-
-    // Validate socket.
-    if (!socket || !socket.id || !socket.connected) {
-      console.error('[Matchmaking] Invalid or disconnected socket');
-      return null;
-    }
-
-    // Prevent duplicate registration.
-    if (this.socketRegistry.get(socket.id)) {
-      console.log(
-        `[Matchmaking] Socket ${socket.id} already registered`
-      );
-      return null;
-    }
-
-    // Add to the queue first.
-    const playerEntries = this.queueManager.addToQueue(
+    return this.matchmakingCoordinator.addToQueue(
       socket,
       gameType,
       userId
     );
-
-    // The player must either still be waiting or have been
-    // selected as part of a complete group.
-    const isWaiting = this.queueManager.isInQueue(socket.id) !== null;
-    const wasMatched = Array.isArray(playerEntries) &&
-      playerEntries.some(entry => entry.id === socket.id);
-
-    if (!isWaiting && !wasMatched) {
-      console.warn(
-        `[Matchmaking] Queue rejected socket ${socket.id}`
-      );
-
-      return null;
-    }
-
-    // Register the socket after successful queue acceptance.
-    this.socketRegistry.set(
-      socket.id,
-      null,
-      gameType,
-      userId
-    );
-
-    console.log(
-      `[Matchmaking] Socket ${socket.id} accepted into ${gameType}`
-    );
-
-    if (!playerEntries) {
-      this._cleanupOrphanedQueueMappings();
-      return null;
-    }
-
-    // A complete group is ready.
-    console.log(
-      `[Matchmaking] Creating ${gameType} game with ${playerEntries.length} players`
-    );
-
-    const result = this._createGame(gameType, playerEntries);
-
-    this._cleanupOrphanedQueueMappings();
-
-    return result;
   }
 
-  // --------------------------------------------------
-  // GAME CREATION
-  // --------------------------------------------------
-
   _createGame(gameType, playerEntries) {
-    console.log(
-      `[Matchmaking] _createGame called: ${gameType}, players: ${playerEntries?.length}`
-    );
-
-    const result = this.gameFactory.createGame(
+    return this.matchmakingCoordinator._createGame(
       gameType,
       playerEntries
     );
-
-    if (!result) {
-      console.error('[Matchmaking] GameFactory failed to create game');
-      return null;
-    }
-
-    const { gameId, gameState, players } = result;
-    const socketIds = [];
-
-    for (const player of players) {
-      const { socket, userId } = player;
-
-      if (!socket || !socket.id) {
-        console.error('[Matchmaking] Invalid player socket in game creation');
-        continue;
-      }
-
-      this.socketRegistry.set(
-        socket.id,
-        gameId,
-        gameType,
-        userId
-      );
-
-      socket.join(gameId);
-
-      socketIds.push(socket.id);
-
-      console.log(
-        `[Matchmaking] Socket ${socket.id} joined game room ${gameId}`
-      );
-    }
-
-    this.socketRegistry.setGameSockets(gameId, socketIds);
-
-    console.log(
-      `[Matchmaking] Registered ${socketIds.length} sockets for game ${gameId}`
-    );
-
-    return {
-      gameId,
-      gameState,
-      players
-    };
   }
 
   _createGameFromEntries(gameType, playerEntries) {
-    console.log(
-      `[Matchmaking] _createGameFromEntries: ${gameType}, players: ${playerEntries.length}`
+    return this.matchmakingCoordinator._createGameFromEntries(
+      gameType,
+      playerEntries
     );
-
-    return this._createGame(gameType, playerEntries);
   }
 
-  // --------------------------------------------------
-  // DISCONNECTION
-  // --------------------------------------------------
-
-  /**
-   * Remove a disconnected player from waiting queues first,
-   * then remove their socket/game mapping.
-   */
   handleDisconnection(socket) {
-    if (!socket || !socket.id) {
-      return null;
-    }
-
-    console.log(
-      `[Matchmaking] Handling disconnection: ${socket.id}`
-    );
-
-    // Step 1: Remove from every waiting queue.
-    const removedQueueEntries =
-      this.queueManager.removeFromQueue(socket.id);
-
-    if (removedQueueEntries.length > 0) {
-      console.log(
-        `[Matchmaking] Removed ${socket.id} from ${removedQueueEntries.length} waiting queue(s)`
-      );
-    }
-
-    // Step 2: Remove socket mapping and update game membership.
-    const result = this.socketRegistry.handleDisconnection(
-      socket,
-      this.gameManager
-    );
-
-    // Step 3: Clean any leftover waiting mappings.
-    this._cleanupOrphanedQueueMappings();
-
-    return result;
+    return this.matchmakingCoordinator.handleDisconnection(socket);
   }
 
-  // --------------------------------------------------
-  // GAME LOOKUPS
+  // --------------------------------------------------  // GAME LOOKUPS
   // --------------------------------------------------
 
   getGameId(socketId) {

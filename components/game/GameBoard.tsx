@@ -309,6 +309,8 @@ export function GameBoard({
     handleConfirmSteal,
     handleConfirmCapture,
     handleConfirmExtendChoice,
+    handleShiya,
+    handleTransitionToNextGame,
   } = useGameBoardActionCallbacks({
     gameState,
     actions,
@@ -573,17 +575,3 @@ const styles = StyleSheet.create({
 // ── Exports ────────────────────────────────────────────────────────────────────
 
 export default GameBoard;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
