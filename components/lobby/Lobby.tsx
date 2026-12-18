@@ -31,8 +31,6 @@ interface LobbyProps {
   isConnected?: boolean;
   onCopyRoomCode?: () => void;
   roomCode?: string | null;
-  isReady?: boolean;
-  setIsReady?: (ready: boolean) => void;
   isGameStarting?: boolean;
 }
 
@@ -44,22 +42,17 @@ export const Lobby: React.FC<LobbyProps> = ({
   isConnected = true,
   onCopyRoomCode,
   roomCode: externalRoomCode,
-  isReady: externalIsReady,
-  setIsReady: externalSetIsReady,
   isGameStarting = false,
 }) => {
   const { height } = useWindowDimensions();
   const needsScroll = height < 600;
 
-  const { displayPlayers, roomCode, isReady, toggleReady, players } = useLobby(socket ?? null, mode);
+  const { displayPlayers, roomCode, players } = useLobby(socket ?? null, mode);
 
   const effectiveRoomCode = externalRoomCode ?? roomCode;
-  const effectiveIsReady = externalIsReady ?? isReady;
-  const effectiveToggleReady = externalSetIsReady ?? toggleReady;
   const effectivePlayersCount = externalPlayersCount ?? players.length;
 
   const playersNeeded = modeConfig.playerCount - effectivePlayersCount;
-  const allReady = effectivePlayersCount >= 2 && effectivePlayersCount >= modeConfig.playerCount;
 
   return (
     <View style={styles.container}>
@@ -159,6 +152,13 @@ export const Lobby: React.FC<LobbyProps> = ({
               <ActivityIndicator size="small" color="#4CAF50" />
               <Text style={styles.readyStatusText}>Initializing game...</Text>
             </View>
+          ) : mode === 'private' ? (
+            <View style={styles.waitingStatus}>
+              <Ionicons name="people-outline" size={20} color="#FFD700" />
+              <Text style={styles.waitingText}>
+                Private room — start the game when ready.
+              </Text>
+            </View>
           ) : playersNeeded > 0 ? (
             <View style={styles.waitingStatus}>
               <ActivityIndicator size="small" color="#FFD700" />
@@ -166,36 +166,15 @@ export const Lobby: React.FC<LobbyProps> = ({
                 Waiting for {playersNeeded} more player{playersNeeded > 1 ? 's' : ''}...
               </Text>
             </View>
-          ) : allReady ? (
+          ) : (
             <View style={styles.readyStatus}>
               <Ionicons name="checkmark-circle" size={24} color="#4CAF50" />
-              <Text style={styles.readyStatusText}>All players ready! Starting soon...</Text>
-            </View>
-          ) : (
-            <View style={styles.waitingStatus}>
-              <Ionicons name="alert-circle" size={20} color="#FFC107" />
-              <Text style={styles.waitingText}>Waiting for players to ready up...</Text>
+              <Text style={styles.readyStatusText}>
+                Players found. Preparing game...
+              </Text>
             </View>
           )}
         </View>
-
-        {effectiveToggleReady && (
-          <TouchableOpacity
-            style={[styles.readyButton, effectiveIsReady && styles.readyButtonActive]}
-            onPress={() => effectiveToggleReady(!effectiveIsReady)}
-            activeOpacity={0.7}
-          >
-            <Ionicons
-              name={effectiveIsReady ? 'checkmark-circle' : 'hand-right'}
-              size={24}
-              color={effectiveIsReady ? '#0f4d0f' : '#FFD700'}
-            />
-            <Text style={[styles.readyButtonText, effectiveIsReady && styles.readyButtonTextActive]}>
-              {effectiveIsReady ? "I'm Ready!" : 'Click When Ready'}
-            </Text>
-          </TouchableOpacity>
-        )}
-
         <Text style={styles.lobbyHint}>Share the room code with friends to join!</Text>
       </ScrollView>
     </View>
@@ -268,20 +247,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   readyStatusText: { color: '#4CAF50', fontSize: 14, fontWeight: '600', marginLeft: 10 },
-  readyButton: {
-    backgroundColor: 'rgba(0,0,0,0.4)',
-    borderWidth: 2,
-    borderColor: '#FFD700',
-    borderRadius: 12,
-    paddingVertical: 15,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 15,
-  },
-  readyButtonActive: { backgroundColor: '#FFD700', borderColor: '#FFD700' },
-  readyButtonText: { color: '#FFD700', fontSize: 16, fontWeight: 'bold', marginLeft: 10 },
-  readyButtonTextActive: { color: '#0f4d0f' },
   lobbyHint: { color: 'rgba(255,255,255,0.5)', fontSize: 12, textAlign: 'center', marginTop: 10 },
 });
 

@@ -15,9 +15,9 @@ interface PlayerData {
   id: string;
   username: string;
   avatar: string;
-  isReady: boolean;
-  isConnected: boolean;
-  ping: number;
+  isReady?: boolean;
+  isConnected?: boolean;
+  ping?: number;
 }
 
 interface PlayerCardProps {
@@ -72,17 +72,9 @@ export function PlayerCard({
   isEmpty,
   slotNumber,
 }: PlayerCardProps) {
-  // Debug: log re-renders with player data
-  console.log('[Debug] PlayerCard rendered:', JSON.stringify({
-    playerId: player?.id,
-    playerUsername: player?.username,
-    slotIndex,
-    isOwn,
-  }));
-
   // Handle new object-based interface
   if (player) {
-    const isPlayerReady = player.isReady ?? true;
+    const isPlayerReady = player.isReady;
     const displayName = (player.username && player.username.trim()) 
       ? player.username 
       : (isOwn ? 'You' : `Player ${(slotIndex ?? 0) + 1}`);
@@ -93,36 +85,41 @@ export function PlayerCard({
       <View style={styles.card}>
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>{emoji}</Text>
-          <View style={[
-            styles.readyIndicator,
-            isPlayerReady ? styles.readyIndicatorReady : styles.readyIndicatorNotReady
+          {isPlayerReady !== undefined && (
+            <View style={[
+              styles.readyIndicator,
+              isPlayerReady ? styles.readyIndicatorReady : styles.readyIndicatorNotReady
+            ]}>
+              <Ionicons
+                name={isPlayerReady ? "checkmark" : "time-outline"}
+                size={12}
+                color="white"
+              />
+            </View>
+          )}
+        </View>        <Text style={styles.name} numberOfLines={1}>{displayName}</Text>
+        
+        {player.ping !== undefined && (
+          <View style={styles.status}>
+            <View style={styles.pingBadge}>
+              <Ionicons
+                name={pingIcon(player.ping)}
+                size={12}
+                color={pingColor(player.ping)}
+              />
+              <Text style={styles.pingText}>{player.ping}ms</Text>
+            </View>
+          </View>
+        )}
+
+        {isPlayerReady !== undefined && (
+          <Text style={[
+            styles.readyText,
+            isPlayerReady ? styles.readyTextReady : styles.readyTextNotReady
           ]}>
-            <Ionicons 
-              name={isPlayerReady ? "checkmark" : "time-outline"} 
-              size={12} 
-              color="white" 
-            />
-          </View>
-        </View>
-        <Text style={styles.name} numberOfLines={1}>{displayName}</Text>
-        
-        <View style={styles.status}>
-          <View style={styles.pingBadge}>
-            <Ionicons 
-              name={pingIcon(player.ping)} 
-              size={12} 
-              color={pingColor(player.ping)} 
-            />
-            <Text style={styles.pingText}>{player.ping}ms</Text>
-          </View>
-        </View>
-        
-        <Text style={[
-          styles.readyText,
-          isPlayerReady ? styles.readyTextReady : styles.readyTextNotReady
-        ]}>
-          {isPlayerReady ? 'READY' : 'NOT READY'}
-        </Text>
+            {isPlayerReady ? 'READY' : 'NOT READY'}
+          </Text>
+        )}
       </View>
     );
   }

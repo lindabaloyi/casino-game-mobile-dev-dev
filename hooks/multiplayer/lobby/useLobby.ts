@@ -24,9 +24,6 @@ export interface DisplayPlayer {
   id: string;
   username: string;
   avatar: string;
-  isReady: boolean;
-  isConnected: boolean;
-  ping: number;
 }
 
 export interface UseLobbyResult {
@@ -35,8 +32,6 @@ export interface UseLobbyResult {
   isInLobby: boolean;
   requiredPlayers: number;
   roomCode: string | null;
-  isReady: boolean;
-  toggleReady: () => void;
 }
 
 const MODE_PLAYER_COUNT: Record<string, number> = {
@@ -52,8 +47,7 @@ export function useLobby(socket: Socket | null, gameMode: GameMode): UseLobbyRes
   const [players, setPlayers] = useState<LobbyPlayer[]>([]);
   const [isInLobby, setIsInLobby] = useState(false);
   const [roomCode, setRoomCode] = useState<string | null>(null);
-  const [isReady, setIsReady] = useState(false);
-  const requiredPlayers = MODE_PLAYER_COUNT[gameMode] || 2;
+  const requiredPlayers = MODE_PLAYER_COUNT[gameMode] ?? 2;
 
   useEffect(() => {
     if (!socket) return;
@@ -73,7 +67,7 @@ export function useLobby(socket: Socket | null, gameMode: GameMode): UseLobbyRes
       players?: LobbyPlayer[];
       roomCode?: string;
     }) => {
-      setPlayers([...(data.players || [])]);
+      if (Array.isArray(data.players)) setPlayers([...data.players]);
       setIsInLobby(true);
       if (data.roomCode) setRoomCode(data.roomCode);
     };
@@ -105,26 +99,16 @@ export function useLobby(socket: Socket | null, gameMode: GameMode): UseLobbyRes
       socket.off('tournament-ready', handleQueueUpdate);
       socket.off('game-start', handleGameStart);
     };
-  }, [socket]);
+  }, [socket, gameMode]);
 
   const displayPlayers = useMemo((): DisplayPlayer[] => {
     return players.map((p, idx) => ({
       id: p.userId || `player-${idx}`,
       username: p.username?.trim() || `Player ${idx + 1}`,
       avatar: p.avatar || 'lion',
-      isReady: true,
-      isConnected: true,
-      ping: Math.floor(Math.random() * 100) + 30,
     }));
   }, [players]);
 
-  const toggleReady = () => {
-    const newReadyState = !isReady;
-    setIsReady(newReadyState);
-    if (socket?.connected) {
-      socket.emit('player-ready', { ready: newReadyState });
-    }
-  };
 
   return {
     players,
@@ -132,8 +116,6 @@ export function useLobby(socket: Socket | null, gameMode: GameMode): UseLobbyRes
     isInLobby,
     requiredPlayers,
     roomCode,
-    isReady,
-    toggleReady,
   };
 }
 
