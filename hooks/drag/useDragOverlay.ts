@@ -4,17 +4,13 @@
  */
 
 import { useState } from 'react';
-import { useSharedValue , useAnimatedStyle } from 'react-native-reanimated';
+import type { Card } from '../../shared/game/types';
+import { useSharedValue, useAnimatedStyle } from 'react-native-reanimated';
 
 
 const CARD_WIDTH = 56;
 const CARD_HEIGHT = 84;
 
-export interface Card {
-  rank: string;
-  suit: string;
-  value: number;
-}
 
 export type DragSource = 'hand' | 'captured' | 'table' | null;
 

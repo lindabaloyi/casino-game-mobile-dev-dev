@@ -12,7 +12,7 @@
  *   PlayerHandArea — scrollable draggable hand
  */
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState } from 'react';
 import { useGameNavigationBar } from '../../hooks/game/ui/useGameNavigationBar';
 import { useRoundTransition } from '../../hooks/game/lifecycle/useRoundTransition';
 import { useGameOverLifecycle } from '../../hooks/game/lifecycle/useGameOverLifecycle';
@@ -21,8 +21,7 @@ import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { MultiplayerGameState as GameState } from '../../shared/game/multiplayer.types';
 import type { OpponentDragState } from '../../hooks/multiplayer/opponents/useOpponentDrag';
-import { useDrag } from '../../hooks/drag';
-import { useDragOverlay } from '../../hooks/drag';
+import { useDrag, useDragOverlay } from '../../hooks/drag';
 import { useModalManager } from '../../hooks/game/ui/useModalManager';
 import { useGameActions } from '../../hooks/game/actions/useGameActions';
 import { useGameBoardViewModel } from '../../hooks/game/view-model/useGameBoardViewModel';
@@ -136,6 +135,9 @@ export function GameBoard({
   // Tournament status for disqualified player detection
   const tournamentStatus = useTournamentStatus(gameState, playerNumber);
 
+  // Disqualification modal display values are derived by the tournament hook.
+  const { disqualificationDisplay } = tournamentStatus;
+
   // Computed display state
   const viewModel = useGameBoardViewModel(gameState, playerNumber);
 
@@ -166,13 +168,11 @@ export function GameBoard({
   });
 
   const {
-    isDisqualified,
     setIsDisqualified,
     showTournamentWinner,
     setShowTournamentWinner,
     showMotorAchievement,
     setShowMotorAchievement,
-    isGameOver,
     shouldShowStandardGameOver,
     isTournamentComplete,
     isLocalPlayerWinner,
@@ -255,6 +255,8 @@ export function GameBoard({
   const {
     handleBuildStackDrop,
     handleTempStackDrop,
+    handleTableBuildStackDrop,
+    handleTableTempStackDrop,
     handleTableCardDropOnCard,
     handleCapturedCardDragEnd,
     handleCaptureBuild,
@@ -269,6 +271,8 @@ export function GameBoard({
     playerNumber,
     emitDragEnd,
   });
+
+
   // Action handlers
   // IMPORTANT: Use gameState.tableCards directly instead of table
   // to avoid stale closure issues with memoized selectors
@@ -302,12 +306,20 @@ export function GameBoard({
     handleConfirmTempBuild,
     handlePlayAgain,
     handleQuitGame,
+    handleConfirmSteal,
+    handleConfirmCapture,
+    handleConfirmExtendChoice,
   } = useGameBoardActionCallbacks({
     gameState,
     actions,
     modals,
     onRestart,
     onBackToMenu,
+    playShiya,
+    nextGameId: gameOverData?.nextGameId,
+    sendAction,
+    actionHandlers,
+    myHand: myHand as TableCard[],
   });
 // Render
   return (
@@ -360,8 +372,8 @@ export function GameBoard({
         findTempStackAtPoint={drag.findTempStackAtPoint}
         findBuildStackAtPoint={drag.findBuildStackAtPoint}
         onTableCardDropOnCard={handleTableCardDropOnCard}
-        onDropOnBuildStack={(card, stackId, owner, source) => handleBuildStackDrop(card, stackId, owner, source || 'table')}
-        onDropOnTempStack={(card, stackId, source) => handleTempStackDrop(card, stackId, source || 'table')}
+        onDropOnBuildStack={handleTableBuildStackDrop}
+        onDropOnTempStack={handleTableTempStackDrop}
         onTableDragStart={dragHandlers.handleTableDragStart}
         onTableDragMove={dragHandlers.handleDragMove}
         onTableDragEnd={dragHandlers.handleTableDragEnd}
@@ -439,10 +451,7 @@ export function GameBoard({
         currentPlayer={gameState.currentPlayer}
         // Shiya button
         pendingShiya={gameState.pendingShiya}
-        onShiya={(recallId: string) => {
-          playShiya();  // Play sound immediately when Shiya button is pressed
-          actions.recall(recallId);
-        }}
+        onShiya={handleShiya}
       />
 
       <DragGhost
@@ -479,7 +488,7 @@ export function GameBoard({
         showStealModal={modals.showStealModal}
         stealTargetCard={modals.stealTargetCard}
         stealTargetStack={modals.stealTargetStack}
-        onConfirmSteal={() => actionHandlers.handleConfirmSteal(myHand as TableCard[])}
+        onConfirmSteal={handleConfirmSteal}
         onCancelSteal={modals.closeStealModal}
         onStealCompleted={modals.onStealCompleted}
         // Pass game state for modals that need it
@@ -503,22 +512,18 @@ export function GameBoard({
         captureOrStealBuildCards={modals.captureOrStealData?.buildCards}
         captureOrStealExtendedTarget={modals.captureOrStealData?.extendedTarget}
         captureOrStealShowStealOnly={modals.captureOrStealData?.showStealOnly}
-        onConfirmCapture={() => modals.captureOrStealData && actionHandlers.handleConfirmCaptureChoice(modals.captureOrStealData)}
-        onConfirmExtendChoice={() => modals.captureOrStealData && actionHandlers.handleConfirmExtendChoice(modals.captureOrStealData)}
+        onConfirmCapture={handleConfirmCapture}
+        onConfirmExtendChoice={handleConfirmExtendChoice}
         onCancelCaptureOrSteal={modals.closeCaptureOrStealModal}
         // Disqualified player modal (tournament)
         showDisqualifiedModal={tournamentStatus.isEliminated}
         // Get the player's playerId to access tournament data
         disqualifiedPlayerIndex={playerNumber}
-        disqualifiedTournamentScore={(() => {
-          // Get playerId from gameState.players array
-          const playerId = gameState.players?.[playerNumber]?.id;
-          return playerId ? tournamentStatus.tournamentScores[playerId] ?? 0 : 0;
-        })()}
-        disqualifiedFinalRank={Object.values(tournamentStatus.playerStatuses).filter(s => s === 'ELIMINATED' || s === 'ACTIVE').length}
-        disqualifiedTotalPlayers={Object.keys(tournamentStatus.playerStatuses).length}
-        disqualifiedEliminationRound={tournamentStatus.tournamentPhase ?? 'Qualifying'}
-        disqualifiedRoundsSurvived={tournamentStatus.tournamentRound - 1}
+        disqualifiedTournamentScore={disqualificationDisplay.tournamentScore}
+        disqualifiedFinalRank={disqualificationDisplay.finalRank}
+        disqualifiedTotalPlayers={disqualificationDisplay.totalPlayers}
+        disqualifiedEliminationRound={disqualificationDisplay.eliminationRound}
+        disqualifiedRoundsSurvived={disqualificationDisplay.roundsSurvived}
         onReturnToLobby={onBackToMenu}
         onWatchTournament={() => {
           // Keep watching as spectator
@@ -541,11 +546,7 @@ export function GameBoard({
         showMotorAchievement={showMotorAchievement}
         setShowMotorAchievement={setShowMotorAchievement}
         finalScore={finalScore}
-        onTransitionToNextGame={() => {
-          if (gameOverData?.nextGameId) {
-            sendAction({ type: 'join-tournament-game', payload: { gameId: gameOverData.nextGameId } });
-          }
-        }}
+        onTransitionToNextGame={handleTransitionToNextGame}
         onPlayAgain={onRestart ? handlePlayAgain : undefined}
         onBackToMenu={onBackToMenu}
       />
@@ -572,6 +573,11 @@ const styles = StyleSheet.create({
 // ── Exports ────────────────────────────────────────────────────────────────────
 
 export default GameBoard;
+
+
+
+
+
 
 
 

@@ -24,6 +24,13 @@ interface TournamentStatus {
   qualificationCountdown: number;
   qualifiedPlayers: string[];  // Now uses playerId strings!
   qualificationScores: Record<string, QualificationScore>;
+  disqualificationDisplay: {
+    tournamentScore: number;
+    finalRank: number;
+    totalPlayers: number;
+    eliminationRound: string;
+    roundsSurvived: number;
+  };
 }
 
 export interface UseTournamentStatusOptions {
@@ -88,6 +95,15 @@ export function useTournamentStatus(
     const isInQualificationReview = tournamentPhase === 'QUALIFICATION_REVIEW';
     const qualificationCountdown = gameState?.qualificationCountdown || 0;
     const qualificationScores = gameState?.qualificationScores || {};
+
+    const disqualificationDisplay = {
+      tournamentScore: myPlayerId ? tournamentScores[myPlayerId] ?? 0 : 0,
+      finalRank: Object.values(playerStatuses)
+        .filter(status => status === 'ELIMINATED' || status === 'ACTIVE').length,
+      totalPlayers: Object.keys(playerStatuses).length,
+      eliminationRound: tournamentPhase ?? 'Qualifying',
+      roundsSurvived: tournamentRound - 1,
+    };
     
     return {
       isInTournament,
@@ -105,6 +121,7 @@ export function useTournamentStatus(
       qualificationCountdown,
       qualifiedPlayers,
       qualificationScores,
+      disqualificationDisplay,
     };
   }, [
     gameState,

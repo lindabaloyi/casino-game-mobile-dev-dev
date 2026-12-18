@@ -187,9 +187,29 @@ export function useGameBoardDropHandlers({
     actions.createTemp(card, targetCard, 'hand');
   }, [modals, actions]);
 
+  // Table-originated drops default to the table source when omitted.
+  const handleTableBuildStackDrop = useCallback((
+    card: Parameters<typeof handleBuildStackDrop>[0],
+    stackId: Parameters<typeof handleBuildStackDrop>[1],
+    owner: Parameters<typeof handleBuildStackDrop>[2],
+    source: Parameters<typeof handleBuildStackDrop>[3]
+  ) => handleBuildStackDrop(card, stackId, owner, source || 'table'), [
+    handleBuildStackDrop,
+  ]);
+
+  const handleTableTempStackDrop = useCallback((
+    card: Parameters<typeof handleTempStackDrop>[0],
+    stackId: Parameters<typeof handleTempStackDrop>[1],
+    source: Parameters<typeof handleTempStackDrop>[2]
+  ) => handleTempStackDrop(card, stackId, source || 'table'), [
+    handleTempStackDrop,
+  ]);
+
   return {
     handleBuildStackDrop,
     handleTempStackDrop,
+    handleTableBuildStackDrop,
+    handleTableTempStackDrop,
     handleTableCardDropOnCard,
     handleCapturedCardDragEnd,
     handleCaptureBuild,
@@ -197,3 +217,4 @@ export function useGameBoardDropHandlers({
     handleLooseCardDrop,
   };
 }
+
