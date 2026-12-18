@@ -19,11 +19,12 @@ const scoring = require('../../../shared/game/scoring');
 const TournamentCoordinator = require('./TournamentCoordinator');
 const GamePersistenceService = require('./GamePersistenceService');
 const GameStats = require('../models/GameStats');
+const { createActionRouter } = require('../../../shared/game/ActionRouter');
 
 class GameCoordinatorService {
-  constructor(gameManager, actionRouter, unifiedMatchmaking, broadcaster, io) {
+  constructor(gameManager, unifiedMatchmaking, broadcaster, io) {
     this.gameManager = gameManager;
-    this.actionRouter = actionRouter;
+    this.actionRouter = createActionRouter();
     this.unifiedMatchmaking = unifiedMatchmaking;
     this.broadcaster = broadcaster;
     this.io = io;
@@ -82,7 +83,30 @@ class GameCoordinatorService {
     const { gameId, playerIndex, isPartyGame } = ctx;
 
 try {
-      const newState = this.actionRouter.executeAction(gameId, playerIndex, data);
+      const state = this.gameManager.getGameState(gameId);
+      if (!state) throw new Error('Game not found: ' + gameId);
+
+      const newState = this.actionRouter.executeAction(
+        state,
+        playerIndex,
+        data.type,
+        data.payload || {}
+      );
+
+      // Preserve server-side Shiya recall expiry cleanup.
+      if (newState.shiyaRecalls) {
+        const now = Date.now();
+
+        for (const playerIdx of Object.keys(newState.shiyaRecalls)) {
+          const recall = newState.shiyaRecalls[playerIdx];
+
+          if (recall && recall.expiresAt && now > recall.expiresAt) {
+            delete newState.shiyaRecalls[playerIdx];
+          }
+        }
+      }
+
+      this.gameManager.saveGameState(gameId, newState);
       
       if (!newState || !newState.players) {
         throw new Error('Action returned invalid state');

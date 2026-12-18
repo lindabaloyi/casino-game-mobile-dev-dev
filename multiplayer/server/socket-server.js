@@ -23,7 +23,6 @@ const RoomService = require('./services/RoomService');
 const BroadcasterService = require('./services/BroadcasterService');
 const GameCoordinatorService = require('./services/GameCoordinatorService');
 const GameManager = require('./game/GameManager');
-const ActionRouter = require('./game/ActionRouter');
 
 // Socket handlers
 const { attachSocketHandlers } = require('./socket/handlers');
@@ -92,7 +91,7 @@ app.get('/health', (req, res) => res.json({ status: 'ok', timestamp: new Date().
 const PORT = process.env.PORT || 3001;
 
 // ── Service instances ──
-let gameManager, actionRouter, unifiedMatchmaking, roomService, broadcaster, coordinator;
+let gameManager, unifiedMatchmaking, roomService, broadcaster, coordinator;
 
 // ── Connection handling ──
 io.on('connection', socket => {
@@ -124,11 +123,10 @@ async function startServer() {
   catch (e) { console.error('[Server] ❌ MongoDB error:', e.message); }
 
   gameManager = new GameManager();
-  actionRouter = new ActionRouter(gameManager);
   unifiedMatchmaking = new UnifiedMatchmakingService(gameManager, io);
   roomService = new RoomService(gameManager, unifiedMatchmaking, null, io);
   broadcaster = new BroadcasterService(unifiedMatchmaking, gameManager, io);
-  coordinator = new GameCoordinatorService(gameManager, actionRouter, unifiedMatchmaking, broadcaster, io);
+  coordinator = new GameCoordinatorService(gameManager, unifiedMatchmaking, broadcaster, io);
   roomService.broadcaster = broadcaster; // Wire broadcaster to roomService
 
   server.listen(PORT, '0.0.0.0', () => {
@@ -140,7 +138,7 @@ async function startServer() {
     console.log(`[Server] ═══════════════════════════════════════`);
   });
 
-  return { app, server, io, gameManager, actionRouter };
+  return { app, server, io, gameManager };
 }
 
 function stopServer() { 

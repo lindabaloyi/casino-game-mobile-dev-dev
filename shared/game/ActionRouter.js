@@ -27,8 +27,8 @@ const OUT_OF_TURN_ACTIONS = ['shiya', 'recall', 'advanceFromQualificationReview'
  * @param {object} config.handlers - Map of action type to handler function
  * @returns {object} ActionRouter instance
  */
-function createActionRouter(config) {
-  const { handlers = {} } = config;
+function createActionRouter(config = {}) {
+  const handlers = config.handlers ?? require('./actions');
   
   const router = {
     /**

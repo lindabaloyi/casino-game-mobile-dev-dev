@@ -2,7 +2,7 @@
  * GameManager
  * Manages the lifecycle of active games.
  * Stores game states in memory and exposes get/save/end helpers.
- * No game logic here — delegates to ActionRouter.
+ * No game logic here — action execution is coordinated by GameCoordinatorService.
  */
 
 const { initializeGame, initializeTestGame } = require('../../../shared/game');
@@ -128,7 +128,7 @@ class GameManager {
   }
 
   /**
-   * Persist updated game state (called by ActionRouter after each action).
+   * Persist updated game state (called by GameCoordinatorService after each action).
    */
   saveGameState(gameId, newState) {
     this.activeGames.set(gameId, newState);

@@ -13,12 +13,7 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
-import {
-  GameOverModal,
-  TournamentWinnerModal,
-  MotorAchievementModal,
-} from '../game-over';
+import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as NavigationBar from 'expo-navigation-bar';
 import type { MultiplayerGameState as GameState } from '../../shared/game/multiplayer.types';
@@ -33,24 +28,24 @@ import { useDragHandlers } from '../../hooks/game/useDragHandlers';
 import { useActionHandlers } from '../../hooks/game/useActionHandlers';
 import { useTableBounds } from '../../hooks/game/useTableBounds';
 import { useTurnTimer } from '../../hooks/game/useTurnTimer';
-import { useCaptureSound } from '../../hooks/audio';
-import { useSound } from '../../hooks/audio';
+import { useCaptureSound } from '../../hooks/audio/useCaptureSound';
+import { useSound } from '../../hooks/audio/useSound';
 import { useTournamentStatus } from '../../hooks/game';
 
-import { TableArea } from '../table';
+import { TableArea } from '../table/TableArea';
 import { PlayerHandArea } from './PlayerHandArea';
 import { GameModals } from './GameModals';
 import { DragGhost } from './DragGhost';
 import { OpponentGhostCard } from './OpponentGhostCard';
 import { ErrorBanner } from '../shared/ErrorBanner';
 import { Card as TableCard } from '../../shared/game/types';
-
-
-
+import { GameOverModal } from '../game-over';
+import { TournamentWinnerModal } from '../game-over/TournamentWinnerModal';
+import { MotorAchievementModal } from '../game-over/MotorAchievementModal';
 import { HomeMenuButton } from './HomeMenuButton';
-import { OpponentProfileModal } from '../modals';
+import { OpponentProfileModal } from '../modals/OpponentProfileModal';
 import { useOpponentInfo } from '../../hooks/multiplayer';
-import { areTeammates, isPartyGame } from '../../shared/game/types';
+import { areTeammates, isPartyGame } from '../../shared/game/team';
 import { CornerTimer } from './CornerTimer';
 import { RoundIndicator } from './RoundIndicator';
 import { TurnStatusIndicator } from './TurnStatusIndicator';
@@ -269,7 +264,7 @@ export function GameBoard({
   useCaptureSound(gameState, playerNumber);
 
   // Sound effects for card contact (moved here to persist across drags)
-  const { playCardContact, playTrail, playTableCardDrag, playButton, playCapture, playShiya } = useSound();
+  const { playCardContact, playTrail, playTableCardDrag, playButton, playShiya } = useSound();
 
   // Debug logging disabled for cleaner console
 
@@ -478,7 +473,7 @@ export function GameBoard({
     } else {
       actions.opponentBuildDrop(card, stackId, normalizedSource);
     }
-  }, [modals, actions, gameState.tableCards, playerNumber, gameState.playerCount]);
+  }, [modals, actions, gameState, playerNumber]);
 
   // ── Temp Stack Drop Handler ─────────────────────────────────────────────────
   const handleTempStackDrop = useCallback((
@@ -597,7 +592,7 @@ export function GameBoard({
       actions.opponentBuildDrop(card, stackId, normalizedSource);
     }
     dragOverlay.endDrag();
-  }, [dragOverlay, emitDragEnd, drag.dropBounds, actions, gameState.tableCards, playerNumber, gameState.playerCount]);
+  }, [dragOverlay, emitDragEnd, drag.dropBounds, actions, gameState, playerNumber]);
 
   const handleDropBuildToCapture = useCallback((stack: any) => {
     actions.dropToCapture({ stackId: stack.stackId, stackType: 'build_stack' });
@@ -642,7 +637,7 @@ export function GameBoard({
   }, [opponentInfo, gameState.players]);
 
   const handleSendFriendRequest = useCallback(async () => {
-    const result = await opponentInfo.sendFriendRequest();
+    await opponentInfo.sendFriendRequest();
   }, [opponentInfo]);
 
   // Render

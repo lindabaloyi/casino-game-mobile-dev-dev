@@ -16,25 +16,18 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Socket } from 'socket.io-client';
-import type { Card } from '../../shared/game/types';
-export type { Card } from '../../shared/game/types';
-
-// Import player profile for win/loss tracking
 import { usePlayerProfile } from '../player';
 import { useGameReady } from './useGameReady';
-
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-// Shiya Recall interface
-// Transient recall offers created when a teammate captures a build where Shiya was activated
-// These are ephemeral - they expire after a short time (typically 4 seconds)
 import type {
   GameOverData,
   MultiplayerGameState,
-  ShiyaRecall,
 } from '../../shared/game/multiplayer.types';
+export type { Card } from '../../shared/game/types';
+export type { ShiyaRecall, GameOverData } from '../../shared/game/multiplayer.types';
 
-export type { ShiyaRecall } from '../../shared/game/multiplayer.types';
+
+
+
 
 export type GameState = MultiplayerGameState;
 export interface UseGameStateSyncResult {
@@ -138,7 +131,7 @@ export function useGameStateSync(socket: Socket | null): UseGameStateSyncResult 
     return () => {
       try {
         socket.offAny(onAny);
-      } catch (e) {}
+      } catch {}
     };
   }, [socket]);
 
@@ -415,7 +408,7 @@ export function useGameStateSync(socket: Socket | null): UseGameStateSyncResult 
     }, 2000);
     
     return () => clearTimeout(timeout);
-  }, [socket?.connected, gameState]);
+  }, [socket, gameState]);
 
   const clearError = useCallback(() => {
     setError(null);
@@ -441,4 +434,3 @@ export default useGameStateSync;
 
 
 
-export type { GameOverData } from '../../shared/game/multiplayer.types';
