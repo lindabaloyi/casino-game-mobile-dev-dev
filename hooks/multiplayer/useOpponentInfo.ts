@@ -5,13 +5,9 @@
  * Provides methods to fetch opponent profiles and handle friend actions.
  */
 
-import { useState, useCallback, useEffect } from 'react';
-import { useFriends, Friend } from '../player';
-import { useAuth } from '../auth';
+import { useState, useCallback } from 'react';
+import { useFriends } from '../player';
 
-// Get the socket URL from environment or use default
-const SOCKET_URL = process.env.EXPO_PUBLIC_SOCKET_URL || 'http://localhost:3001';
-const API_BASE = SOCKET_URL;
 
 export interface OpponentInfo {
   playerIndex: number;
@@ -46,8 +42,7 @@ interface UseOpponentInfoResult {
 }
 
 export function useOpponentInfo(): UseOpponentInfoResult {
-  const { user, isAuthenticated } = useAuth();
-  const { friends, pendingRequests, sentRequests, sendRequest: sendFriendRequestApi } = useFriends();
+  const { friends, sentRequests, sendRequest: sendFriendRequestApi } = useFriends();
   
   const [selectedOpponent, setSelectedOpponent] = useState<OpponentInfo | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);

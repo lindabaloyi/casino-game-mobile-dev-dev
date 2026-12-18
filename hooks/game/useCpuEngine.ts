@@ -6,7 +6,7 @@
  * Uses the SmartRouter to find valid actions.
  */
 
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef } from 'react';
 import { GameState } from './useLocalGame';
 
 // Import SmartRouter from shared module
@@ -129,7 +129,7 @@ function findCpuAction(state: GameState, playerIndex: number): { type: string; p
       if (trailResult.type) {
         return { type: 'trail', payload: { card } };
       }
-    } catch (e) {
+    } catch {
       // Trail not valid, continue
     }
     
@@ -148,7 +148,7 @@ function findCpuAction(state: GameState, playerIndex: number): { type: string; p
             payload: { card, targetType: 'loose', targetRank: tableCard.rank, targetSuit: tableCard.suit }
           };
         }
-      } catch (e) {
+      } catch {
         // Capture not valid, continue
       }
     }
@@ -165,7 +165,7 @@ function findCpuAction(state: GameState, playerIndex: number): { type: string; p
         if (tempResult.type) {
           return { type: 'createTemp', payload: { card, targetCard: tableCard } };
         }
-      } catch (e) {
+      } catch {
         // Not valid, continue
       }
     }

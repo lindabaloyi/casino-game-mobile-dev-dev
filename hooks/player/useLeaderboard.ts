@@ -142,16 +142,31 @@ export function useLeaderboard(mode: GameMode = '2h'): UseLeaderboardResult {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
-  const [lastFetchTime, setLastFetchTime] = useState<number | null>(null);
   
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const currentModeRef = useRef(mode);
+  const isLoadingRef = useRef(isLoading);
+  const leaderboardLengthRef = useRef(leaderboard.length);
+
+  isLoadingRef.current = isLoading;
+  leaderboardLengthRef.current = leaderboard.length;
   
   // Keep track of current mode
   useEffect(() => {
     currentModeRef.current = mode;
   }, [mode]);
   
+  // Fetch fresh data from server
+  const fetchFreshData = useCallback(async () => {
+    const data = await fetchLeaderboard(currentModeRef.current);
+    if (data && data.success) {
+      setLeaderboard(data.leaderboard);
+      setHasMore(data.pagination?.hasMore || false);
+      await setCache(currentModeRef.current, data.leaderboard);
+    }
+    return data;
+  }, []);
+
   // Load leaderboard data
   const loadLeaderboard = useCallback(async (showLoading = true, forceRefresh = false) => {
     if (showLoading) setIsLoading(true);
@@ -163,7 +178,6 @@ export function useLeaderboard(mode: GameMode = '2h'): UseLeaderboardResult {
         const cache = await getCache(currentModeRef.current);
         if (cache && Date.now() - cache.timestamp < CACHE_TTL) {
           setLeaderboard(cache.data);
-          setLastFetchTime(cache.timestamp);
           setIsLoading(false);
           
           // Still fetch fresh data in background if cache is stale
@@ -180,30 +194,18 @@ export function useLeaderboard(mode: GameMode = '2h'): UseLeaderboardResult {
       if (data && data.success) {
         setLeaderboard(data.leaderboard);
         setHasMore(data.pagination?.hasMore || false);
-        setLastFetchTime(Date.now());
         await setCache(currentModeRef.current, data.leaderboard);
       } else {
         setError('Failed to load leaderboard');
       }
-    } catch (err) {
+    } catch {
       setError('Failed to load leaderboard');
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, []);
+  }, [fetchFreshData]);
   
-  // Fetch fresh data from server
-  const fetchFreshData = useCallback(async () => {
-    const data = await fetchLeaderboard(currentModeRef.current);
-    if (data && data.success) {
-      setLeaderboard(data.leaderboard);
-      setHasMore(data.pagination?.hasMore || false);
-      setLastFetchTime(Date.now());
-      await setCache(currentModeRef.current, data.leaderboard);
-    }
-    return data;
-  }, []);
   
   // Refresh handler
   const refresh = useCallback(async () => {
@@ -226,7 +228,7 @@ export function useLeaderboard(mode: GameMode = '2h'): UseLeaderboardResult {
         setLeaderboard(prev => [...prev, ...newEntries]);
         setHasMore(data.pagination?.hasMore || false);
       }
-    } catch (err) {
+    } catch {
       // Silent fail for load more
     } finally {
       setIsLoadingMore(false);
@@ -239,7 +241,7 @@ export function useLeaderboard(mode: GameMode = '2h'): UseLeaderboardResult {
     
     // Set up auto-refresh interval (shorter for leaderboard)
     refreshIntervalRef.current = setInterval(() => {
-      if (!isLoading && leaderboard.length > 0) {
+      if (!isLoadingRef.current && leaderboardLengthRef.current > 0) {
         fetchFreshData();
       }
     }, CACHE_TTL);
@@ -249,7 +251,7 @@ export function useLeaderboard(mode: GameMode = '2h'): UseLeaderboardResult {
         clearInterval(refreshIntervalRef.current);
       }
     };
-  }, [mode]); // Re-run when mode changes
+  }, [mode, loadLeaderboard, fetchFreshData]); // Re-run when mode changes
   
   return {
     leaderboard,

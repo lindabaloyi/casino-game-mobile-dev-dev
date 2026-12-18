@@ -6,11 +6,10 @@
  * - On drop, calls onDrop callback with dragged item info
  */
 
-import React, { useCallback, useRef } from 'react';
+import React from 'react';
 import { StyleSheet } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
-const DROP_TOLERANCE = 30;
 
 // Type definitions
 export interface DragItem {
@@ -43,20 +42,6 @@ export function CaptureZone({
   onDrop,
 }: CaptureZoneProps) {
   const isHighlighted = useSharedValue(false);
-  const viewRef = useRef<Animated.View>(null);
-
-  // Expose a method to check if a point is within bounds
-  const checkDrop = useCallback(
-    (absX: number, absY: number): boolean => {
-      if (!isActive) return false;
-      
-      const inX = absX >= x - DROP_TOLERANCE && absX <= x + width + DROP_TOLERANCE;
-      const inY = absY >= y - DROP_TOLERANCE && absY <= y + height + DROP_TOLERANCE;
-      
-      return inX && inY;
-    },
-    [x, y, width, height, isActive],
-  );
 
   // Highlight style
   const highlightStyle = useAnimatedStyle(() => ({
@@ -65,34 +50,8 @@ export function CaptureZone({
     backgroundColor: isHighlighted.value ? 'rgba(76,175,80,0.2)' : 'rgba(255,255,255,0.05)',
   }));
 
-  // Update highlight state
-  const updateHighlight = useCallback(
-    (absX: number, absY: number) => {
-      if (!isActive) {
-        isHighlighted.value = false;
-        return;
-      }
-      
-      const inX = absX >= x - DROP_TOLERANCE && absX <= x + width + DROP_TOLERANCE;
-      const inY = absY >= y - DROP_TOLERANCE && absY <= y + height + DROP_TOLERANCE;
-      isHighlighted.value = inX && inY;
-    },
-    [x, y, width, height, isActive, isHighlighted],
-  );
-
-  // Handle drop
-  const handleDrop = useCallback(
-    (draggedItem: DragItem) => {
-      if (onDrop && isActive) {
-        onDrop(draggedItem);
-      }
-    },
-    [onDrop, isActive],
-  );
-
   return (
     <Animated.View
-      ref={viewRef}
       style={[
         styles.container,
         {

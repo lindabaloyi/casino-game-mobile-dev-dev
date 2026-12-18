@@ -181,9 +181,6 @@ export function useDragHandlers({
 
     // Check build stacks
     if (targetStack && targetStack.stackType === 'build_stack' && dragOverlay.draggingCard) {
-      // Find full build stack from table
-      const fullStack = table?.find((tc: any) => tc.stackId === targetStack.stackId);
-      
       // Delegated to unified handler in GameBoard - just pass through to stackDrop
       // The hasBase validation is now handled centrally in GameBoard.handleDropOnStack
       if (targetStack.owner !== playerNumber) {

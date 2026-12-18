@@ -137,9 +137,6 @@ function Row({
 
 function CountdownRing({ seconds, total }: { seconds: number; total: number }) {
   const color = getCountdownColor(seconds);
-  const radius = 22;
-  const circ = 2 * Math.PI * radius;
-  const progress = circ * (1 - seconds / total);
 
   return (
     <View style={styles.countdownWrap}>
@@ -184,7 +181,7 @@ export function QualificationReviewModal({
       Animated.spring(scaleAnim, { toValue: 1, tension: 50, friction: 7, useNativeDriver: true }),
       Animated.timing(opacityAnim, { toValue: 1, duration: 250, useNativeDriver: true }),
     ]).start();
-  }, [visible, countdownSeconds]);
+  }, [visible, countdownSeconds, scaleAnim, opacityAnim]);
 
   useEffect(() => {
     if (!visible || countdown <= 0) {
@@ -193,7 +190,7 @@ export function QualificationReviewModal({
     }
     const t = setTimeout(() => setCountdown(c => c - 1), 1000);
     return () => clearTimeout(t);
-  }, [countdown, visible]);
+  }, [countdown, visible, onCountdownComplete]);
 
   if (!visible) return null;
 

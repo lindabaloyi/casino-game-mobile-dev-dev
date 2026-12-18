@@ -17,7 +17,7 @@ import {
 import { ModalSurface } from './core/ModalSurface';
 import { PlayingCard } from '../cards/PlayingCard';
 import { Card } from '../../shared/game/types';
-import { getBuildHint, canPartitionConsecutively } from '../../shared/game/buildCalculator';
+import { canPartitionConsecutively } from '../../shared/game/buildCalculator';
 
 interface PlayOptionsModalProps {
   visible: boolean;
@@ -80,10 +80,9 @@ export function PlayOptionsModal({
     onCancel();
   };
 
-  const cardValues = cards?.map(c => c.value) ?? [];
+  const cardValues = useMemo(() => cards?.map(c => c.value) ?? [], [cards]);
   const totalSum = cards?.reduce((sum, c) => sum + c.value, 0) ?? 0;
   
-  const hint = useMemo(() => getBuildHint(cardValues), [cardValues]);
   
   const possibleBuildValues = useMemo(() => {
     const values = new Set<number>();

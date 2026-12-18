@@ -10,16 +10,13 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  TextInput,
   RefreshControl,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useFriends } from '../hooks/player';
-import { useUserSearch } from '../hooks/player';
+import { useFriends, AVATAR_OPTIONS } from '../hooks/player';
 import { FriendsList } from '../components/friends/FriendsList';
 import { PlayerSearch } from '../components/friends/PlayerSearch';
-import { AVATAR_OPTIONS } from '../hooks/player';
 
 // Helper to get avatar emoji from local avatar ID
 const getAvatarEmoji = (avatarId: string | undefined) => {
@@ -50,7 +47,6 @@ export default function FriendsScreen() {
     acceptRequest, 
     declineRequest, 
     cancelRequest,
-    removeFriend,
     isLoading,
     refresh 
   } = useFriends();

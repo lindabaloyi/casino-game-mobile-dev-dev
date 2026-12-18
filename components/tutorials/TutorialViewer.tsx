@@ -12,8 +12,6 @@ import {
   StyleSheet, 
   TouchableOpacity, 
   Modal,
-  ScrollView,
-  Dimensions,
 } from 'react-native';
 import { MiniGameBoard } from './MiniGameBoard';
 
@@ -44,7 +42,6 @@ interface TutorialViewerProps {
   onClose: () => void;
 }
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 const DIFFICULTY_COLORS = {
   beginner: '#4CAF50',
@@ -55,7 +52,6 @@ const DIFFICULTY_COLORS = {
 export function TutorialViewer({ tutorial, visible, onClose }: TutorialViewerProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
-  const [animatedCards, setAnimatedCards] = useState<any[]>([]);
 
   const step = tutorial.steps[currentStep];
   const totalSteps = tutorial.steps.length;

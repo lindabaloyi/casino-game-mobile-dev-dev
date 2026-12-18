@@ -11,12 +11,9 @@ import {
   Text, 
   TouchableOpacity, 
   ScrollView,
-  useWindowDimensions,
-  ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { usePlayerProfile } from '../hooks/player';
 import { usePlayerStats, ModeStats } from '../hooks/player';
 
 import { GAME_MODES } from '../shared/config/gameModes';
@@ -52,12 +49,9 @@ export const options = {
 
 export default function StatsScreen() {
   const router = useRouter();
-  const { width } = useWindowDimensions();
-  const { profile, isLoading: profileLoading } = usePlayerProfile();
-  const { stats, isLoading: statsLoading, error, refresh } = usePlayerStats();
+  const { stats, error, refresh } = usePlayerStats();
   const [selectedMode, setSelectedMode] = useState<ModeId>('all');
 
-  const isLoading = profileLoading || statsLoading;
 
   // Get mode-specific stats
   const modeStats: ModeStats | null = useMemo(() => {

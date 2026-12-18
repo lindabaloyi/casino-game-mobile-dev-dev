@@ -10,19 +10,17 @@
  * - GameBoard: Reusable game UI component
  */
 
-import React, { useState } from 'react';
+import React from 'react';
 import { StyleSheet, View, Text, ActivityIndicator } from 'react-native';
 import { GameBoard } from '../components/game';
-import { useLocalGame, GameState } from '../hooks/game/useLocalGame';
+import { useLocalGame } from '../hooks/game/useLocalGame';
 import { useCpuEngine } from '../hooks/game/useCpuEngine';
-import { useRouter } from 'expo-router';
 
 export const options = {
   headerShown: false,
 };
 
 export default function CpuGameScreen() {
-  const router = useRouter();
   
   const { 
     gameState, 

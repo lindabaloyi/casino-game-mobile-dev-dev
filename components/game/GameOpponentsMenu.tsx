@@ -15,7 +15,7 @@ import {
   Animated,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { AVATAR_OPTIONS, AvatarId } from '../../hooks/player';
+import { AVATAR_OPTIONS } from '../../hooks/player';
 import { getPlayerColors } from '../../constants/teamColors';
 
 // In-game color scheme - matching leaderboards.tsx

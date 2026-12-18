@@ -87,8 +87,6 @@ const DEFAULT_CARD_HEIGHT = CARD_HEIGHT; // 84
 const CARD_OVERLAP_PERCENT = 0.3;
 
 // Compact card dimensions (when dragging)
-const COMPACT_CARD_WIDTH = CARD_WIDTH;
-const COMPACT_CARD_HEIGHT = CARD_HEIGHT;
 
 // Shiya button component with 3-second auto-dismiss
 function ShiyaButton({ 
@@ -168,7 +166,7 @@ function PlayerHandAreaImpl({
   pendingShiya,
   onShiya,
 }: Props) {
-  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const { width: screenWidth } = useWindowDimensions();
   
   // Sort hand by card value (ascending - smallest on left, largest on right)
   const sortedHand = useMemo(() => {
@@ -189,7 +187,7 @@ function PlayerHandAreaImpl({
   // Calculate responsive card dimensions based on screen width
   // Show only top half of card (half height for container)
   // Always use standard DEFAULT dimensions - no conditional scaling
-  const { cardOverlap, handWidth, containerHeight, responsiveCardWidth, responsiveCardHeight, centerOffset, shouldCenterCards, containerPaddingHorizontal } = useMemo(() => {
+  const { cardOverlap, containerHeight, responsiveCardWidth, responsiveCardHeight, centerOffset, shouldCenterCards } = useMemo(() => {
     const numCards = sortedHand.length;
     
     // Always use default dimensions - no scaling based on card count
@@ -211,13 +209,11 @@ function PlayerHandAreaImpl({
       const offset = Math.max(0, (screenWidth - sixCardWidth - 32) / 2);
       return { 
         cardOverlap: 0, 
-        handWidth: sixCardWidth,
         containerHeight: halfHeight + 8,
         responsiveCardWidth: responsiveCw,
         responsiveCardHeight: responsiveCh,
         centerOffset: offset,
         shouldCenterCards: false,
-        containerPaddingHorizontal: 16
       };
     }
     
@@ -227,13 +223,11 @@ function PlayerHandAreaImpl({
       const offset = Math.max(0, (screenWidth - singleCardWidth - 32) / 2);
       return { 
         cardOverlap: 0, 
-        handWidth: singleCardWidth,
         containerHeight: halfHeight + 8,
         responsiveCardWidth: responsiveCw,
         responsiveCardHeight: responsiveCh,
         centerOffset: offset,
         shouldCenterCards: true,  // Enable centering for single card
-        containerPaddingHorizontal: 16
       };
     }
     
@@ -252,13 +246,11 @@ function PlayerHandAreaImpl({
     
     return { 
       cardOverlap: overlap, 
-      handWidth: calculatedWidth,
       containerHeight: halfHeight + 8,
       responsiveCardWidth: responsiveCw,
       responsiveCardHeight: responsiveCh,
       centerOffset: offset,
       shouldCenterCards: false,
-      containerPaddingHorizontal: 16
     };
   }, [sortedHand.length, screenWidth]);
 

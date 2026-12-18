@@ -7,7 +7,6 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { PlayingCard } from '../../cards/PlayingCard';
 import { Card } from '../../../shared/game/types';
-import { CARD_WIDTH, CARD_HEIGHT } from '../../../constants/cardDimensions';
 
 interface BuildCardsProps {
   /** Bottom card (highest value, base of stack) */

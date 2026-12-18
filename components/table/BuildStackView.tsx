@@ -19,11 +19,11 @@
  */
 
 import React, { useCallback, useEffect, useRef, useMemo } from 'react';
-import { StyleSheet, View, TouchableOpacity, Text } from 'react-native';
+import { StyleSheet, View, TouchableOpacity } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, runOnJS } from 'react-native-reanimated';
-import { Card, TempStack, BuildStack, isLooseCard, isTempStack, isBuildStack, AnyStack } from '../../shared/game/types';
-import { TempStackBounds, BuildStackBounds } from '../../hooks/drag';
+import { BuildStack } from '../../shared/game/types';
+import { BuildStackBounds } from '../../hooks/drag';
 import { CARD_WIDTH, CARD_HEIGHT } from '../../constants/cardDimensions';
 import { useBuildDisplayValue } from '../../hooks/table/useBuildDisplayValue';
 import { useBuildTeamInfo } from '../../hooks/table/useBuildTeamInfo';
@@ -218,7 +218,7 @@ export function BuildStackView({
       .onEnd((event) => {
         runOnJS(handleDragEndInternal)(event.absoluteX, event.absoluteY);
       })
-  , [canDrag, handleDragStartInternal, handleDragMoveInternal, handleDragEndInternal]);
+  , [canDrag, handleDragStartInternal, handleDragMoveInternal, handleDragEndInternal, isDragging, translateX, translateY]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [

@@ -11,7 +11,7 @@
  * This map handles all the translations.
  */
 
-import { Image, ImageRequireSource } from 'react-native';
+import { ImageRequireSource } from 'react-native';
 
 // Unicode to ASCII suit mapping
 const SUIT_MAP: Record<string, string> = {

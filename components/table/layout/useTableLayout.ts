@@ -1,12 +1,11 @@
 import { useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
-import { CARD_WIDTH, CARD_HEIGHT, CARD_ASPECT_RATIO } from '../../../constants/cardDimensions';
+import { CARD_WIDTH, CARD_ASPECT_RATIO } from '../../../constants/cardDimensions';
 
 // ── Constants ─────────────────────────────────────────────────────────────────────
 
 // Default card dimensions - using shared constants
 const DEFAULT_CARD_WIDTH = CARD_WIDTH;  // 70
-const DEFAULT_CARD_HEIGHT = CARD_HEIGHT; // 105
 
 export const CARD_GAP = 40;
 export const ROW_GAP = 12;

@@ -19,21 +19,7 @@ const SERVER_URL = process.env.EXPO_PUBLIC_SOCKET_URL || 'http://localhost:3001'
 
 // PRD Storage Keys
 const GUEST_PROFILE_KEY = 'guest_profile';
-const GUEST_GAME_PROGRESS_KEY = 'guest_game_progress';
-const AUTH_CACHE_PROFILE_KEY = 'auth_cache_profile';
-const AUTH_CACHE_PROGRESS_KEY = 'auth_cache_progress';
 
-function profileDebugLog(_tag: string, _message: string, _data?: any) {
-  // Debug logging disabled
-}
-
-function debugLog(_tag: string, _message: string, _data?: any) {
-  // Debug logging disabled
-}
-
-function debugError(_tag: string, _message: string, _error: any) {
-  // Debug logging disabled
-}
 
 // Avatar options
 export type AvatarId = 
@@ -210,56 +196,6 @@ export function usePlayerProfile(): UsePlayerProfileResult {
     profileRef.current = profile;
   }, [profile]);
 
-  // Load profile on mount
-  useEffect(() => {
-    loadProfile();
-  }, []);
-
-  // Clear local profile when user logs out (detect by auth state change)
-  useEffect(() => {
-    const checkAuthChange = async () => {
-      const { authenticated: isAuth } = await checkAuthState();
-      if (!isAuth) {
-        await AsyncStorage.removeItem(STORAGE_KEY);
-        setProfile(DEFAULT_PROFILE);
-        setIsLoading(false);
-      }
-    };
-    checkAuthChange();
-  }, []);
-
-  /**
-   * Load profile from local storage and optionally sync with server
-   * 
-   * PRD Logic:
-   * - Guest mode: Read from guest_profile
-   * - Auth mode: Read from player_profile (cache), then sync with server
-   */
-  const loadProfile = async () => {
-    const { authenticated: isAuth } = await checkAuthState();
-
-    try {
-      const storageKey = isAuth ? STORAGE_KEY : GUEST_PROFILE_KEY;
-
-      const stored = await AsyncStorage.getItem(storageKey);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        setProfile({ ...DEFAULT_PROFILE, ...parsed });
-      } else {
-        if (!isAuth) {
-          const newGuestProfile = { ...DEFAULT_PROFILE };
-          await AsyncStorage.setItem(GUEST_PROFILE_KEY, JSON.stringify(newGuestProfile));
-        }
-      }
-    } catch (error) {
-    }
-
-    if (isAuth) {
-      await syncWithServer();
-    }
-
-    setIsLoading(false);
-  };
 
   /**
    * Save profile to local storage
@@ -268,21 +204,18 @@ export function usePlayerProfile(): UsePlayerProfileResult {
    * - Guest mode: Write to guest_profile
    * - Auth mode: Write to player_profile (cache)
    */
-  const saveProfile = async (newProfile: PlayerProfile) => {
+  const saveProfile = useCallback(async (newProfile: PlayerProfile) => {
     const { authenticated: isAuth } = await checkAuthState();
     const storageKey = isAuth ? STORAGE_KEY : GUEST_PROFILE_KEY;
-    
-    try {
-      const toSave = {
-        ...newProfile,
-        lastSyncAt: new Date().toISOString(),
-      };
-      await AsyncStorage.setItem(storageKey, JSON.stringify(toSave));
-      setProfile(toSave);
-    } catch (error) {
-      throw error;
-    }
-  };
+
+    const toSave = {
+      ...newProfile,
+      lastSyncAt: new Date().toISOString(),
+    };
+
+    await AsyncStorage.setItem(storageKey, JSON.stringify(toSave));
+    setProfile(toSave);
+  }, []);
 
 /**
     * Sync with server to get latest profile data
@@ -320,7 +253,40 @@ export function usePlayerProfile(): UsePlayerProfileResult {
     } finally {
       setIsSyncing(false);
     }
-  }, []);
+  }, [saveProfile]);
+
+  /**
+   * Load profile from local storage and optionally sync with server
+   * 
+   * PRD Logic:
+   * - Guest mode: Read from guest_profile
+   * - Auth mode: Read from player_profile (cache), then sync with server
+   */
+  const loadProfile = useCallback(async () => {
+    const { authenticated: isAuth } = await checkAuthState();
+
+    try {
+      const storageKey = isAuth ? STORAGE_KEY : GUEST_PROFILE_KEY;
+
+      const stored = await AsyncStorage.getItem(storageKey);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        setProfile({ ...DEFAULT_PROFILE, ...parsed });
+      } else {
+        if (!isAuth) {
+          const newGuestProfile = { ...DEFAULT_PROFILE };
+          await AsyncStorage.setItem(GUEST_PROFILE_KEY, JSON.stringify(newGuestProfile));
+        }
+      }
+    } catch {
+    }
+
+    if (isAuth) {
+      await syncWithServer();
+    }
+
+    setIsLoading(false);
+  }, [syncWithServer]);
 
   /**
    * Force refresh from server (bypass cache)
@@ -381,7 +347,7 @@ export function usePlayerProfile(): UsePlayerProfileResult {
       }
       return false;
     }
-  }, []);
+  }, [loadProfile, saveProfile]);
 
   /**
    * Update avatar with validation and retry
@@ -422,13 +388,13 @@ export function usePlayerProfile(): UsePlayerProfileResult {
       
       setError(null);
       return true;
-    } catch (error: any) {
+    } catch {
       // Rollback on error
       await loadProfile();
       setError('Failed to update avatar');
       return false;
     }
-  }, []);
+  }, [loadProfile, saveProfile]);
 
   /**
    * Record a win with atomic operation
@@ -448,11 +414,11 @@ export function usePlayerProfile(): UsePlayerProfileResult {
       // No client API call needed - this prevents duplicate stats
       
       return true;
-    } catch (error) {
+    } catch {
       await loadProfile(); // Rollback
       return false;
     }
-  }, []);
+  }, [loadProfile, saveProfile]);
 
   /**
    * Record a loss with atomic operation
@@ -472,11 +438,11 @@ export function usePlayerProfile(): UsePlayerProfileResult {
       // No client API call needed - this prevents duplicate stats
       
       return true;
-    } catch (error) {
+    } catch {
       await loadProfile(); // Rollback
       return false;
     }
-  }, []);
+  }, [loadProfile, saveProfile]);
 
   /**
    * Reset stats
@@ -511,13 +477,30 @@ export function usePlayerProfile(): UsePlayerProfileResult {
       
       setError(null);
       return true;
-    } catch (error) {
+    } catch {
       await loadProfile();
       setError('Failed to reset stats');
       return false;
     }
-  }, []);
+  }, [loadProfile, saveProfile]);
 
+  // Load profile on mount
+  useEffect(() => {
+    loadProfile();
+  }, [loadProfile, saveProfile]);
+
+  // Clear local profile when user logs out.
+  useEffect(() => {
+    const checkAuthChange = async () => {
+      const { authenticated: isAuth } = await checkAuthState();
+      if (!isAuth) {
+        await AsyncStorage.removeItem(STORAGE_KEY);
+        setProfile(DEFAULT_PROFILE);
+        setIsLoading(false);
+      }
+    };
+    checkAuthChange();
+  }, []);
   return {
     profile,
     isLoading,

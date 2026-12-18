@@ -9,9 +9,8 @@
  * - Tournament status computation
  */
 
-import React, { useMemo } from 'react';
+import React from 'react';
 import { View } from 'react-native';
-import { useRouter } from 'expo-router';
 import { GameBoard } from '../game';
 import { useTournamentStatus } from '../../hooks/game';
 import { SpectatorView, QualificationReviewModal } from '../tournament';
@@ -52,7 +51,6 @@ export const GameRoomContainer: React.FC<GameRoomContainerProps> = ({
   emitDragEnd,
   playerCount = 4,
 }) => {
-  const router = useRouter();
 
   // Tournament status
   const tournamentStatus = useTournamentStatus(gameState, playerNumber);

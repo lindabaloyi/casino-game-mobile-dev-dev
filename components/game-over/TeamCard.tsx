@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import type { GameOverData, MultiplayerTeamScoreBreakdown } from '../../shared/game/multiplayer.types';
+import type { MultiplayerTeamScoreBreakdown } from '../../shared/game/multiplayer.types';
 import { View, Text, StyleSheet, ViewStyle, TextStyle } from 'react-native';
 
 import {

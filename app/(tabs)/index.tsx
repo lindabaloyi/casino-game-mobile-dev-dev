@@ -28,7 +28,7 @@ export const options = {
 };
 
 export default function HomeScreen() {
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
   
   // Use custom hook for state and handlers
   const {
@@ -46,7 +46,6 @@ export default function HomeScreen() {
 
     // Logout confirmation
     showLogoutConfirm,
-    setShowLogoutConfirm,
 
     // Data
     unreadCount,
@@ -90,8 +89,6 @@ export default function HomeScreen() {
   ];
 
   // Responsive calculations
-  const screenHeight = height;
-  const needsScroll = screenHeight < 600;
   
   // Responsive title sizing
   const isSmallScreen = width < 380;

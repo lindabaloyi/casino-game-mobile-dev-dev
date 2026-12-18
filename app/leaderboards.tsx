@@ -4,14 +4,13 @@
  * Now fetches live data from server
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { 
   StyleSheet, 
   View, 
   Text, 
   TouchableOpacity,
   ScrollView,
-  useWindowDimensions,
   ActivityIndicator,
   RefreshControl,
 } from 'react-native';
@@ -168,7 +167,6 @@ export const options = {
 
 export default function LeaderboardsScreen() {
   const router = useRouter();
-  const { width } = useWindowDimensions();
   const [mode, setMode] = useState<GameMode>('2h');
   const [refreshing, setRefreshing] = useState(false);
   
@@ -176,8 +174,6 @@ export default function LeaderboardsScreen() {
     leaderboard, 
     isLoading, 
     isRefreshing, 
-    error, 
-    isEmpty,
     refresh 
   } = useLeaderboard(mode);
 

@@ -9,8 +9,8 @@
 
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { getTeamFromIndex, getPlayerPositionLabel, getPlayerTag } from '../../shared/game/team';
-import { getTeamColors, TEAM_A_COLORS, TEAM_B_COLORS, type TeamColors } from '../../constants/teamColors';
+import { getTeamFromIndex, getPlayerPositionLabel } from '../../shared/game/team';
+import { getTeamColors, type TeamColors } from '../../constants/teamColors';
 
 // White color for text and border
 const WHITE = '#FFFFFF';

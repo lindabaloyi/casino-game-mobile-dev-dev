@@ -169,7 +169,7 @@ export function useDrag() {
       x: number,
       y: number
     ): { stackId: string; owner: number; stackType: 'temp_stack' | 'build_stack' } | null => {
-      for (const [stackId, bounds] of tempStackPositions.current) {
+      for (const [, bounds] of tempStackPositions.current) {
         const inX = x >= bounds.x - DIRECT_HIT_TOLERANCE && x <= bounds.x + bounds.width + DIRECT_HIT_TOLERANCE;
         const inY = y >= bounds.y - DIRECT_HIT_TOLERANCE && y <= bounds.y + bounds.height + DIRECT_HIT_TOLERANCE;
         if (inX && inY) {
@@ -218,7 +218,7 @@ export function useDrag() {
   /** Returns the build stack at (x, y), or null (direct hit). */
   const findBuildStackAtPoint = useCallback(
     (x: number, y: number): { stackId: string; owner: number } | null => {
-      for (const [stackId, bounds] of buildStackPositions.current) {
+      for (const [, bounds] of buildStackPositions.current) {
         const inX = x >= bounds.x - DIRECT_HIT_TOLERANCE && x <= bounds.x + bounds.width + DIRECT_HIT_TOLERANCE;
         const inY = y >= bounds.y - DIRECT_HIT_TOLERANCE && y <= bounds.y + bounds.height + DIRECT_HIT_TOLERANCE;
         if (inX && inY) {
@@ -304,7 +304,7 @@ export function useDrag() {
       }
 
       // Check all registered capture piles
-      for (const [playerIndex, bounds] of capturePilePositions.current) {
+      for (const [, bounds] of capturePilePositions.current) {
         const inX = x >= bounds.x - DIRECT_HIT_TOLERANCE && x <= bounds.x + bounds.width + DIRECT_HIT_TOLERANCE;
         const inY = y >= bounds.y - DIRECT_HIT_TOLERANCE && y <= bounds.y + bounds.height + DIRECT_HIT_TOLERANCE;
         

@@ -20,7 +20,7 @@ export default function RootLayout() {
         // Only set visibility - behavior control not supported with edge-to-edge
         try {
           await NavigationBar.setVisibilityAsync('hidden');
-        } catch (error: any) {
+        } catch {
           // Navigation bar hide failed - non-critical
         }
       }

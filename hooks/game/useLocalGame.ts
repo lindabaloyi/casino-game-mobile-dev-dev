@@ -10,12 +10,14 @@
  * This is independent from multiplayer - no socket connection needed.
  */
 
-import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 
 // Import from shared game module
 // The shared module is in JavaScript (CommonJS) but Metro bundler handles this
 const { createActionRouter } = require('../../shared/game/ActionRouter');
-const { initializeGame, initializeTestGame, startNextRound: startNextRoundFromState, finalizeGame } = require('../../shared/game/GameState');
+const { initializeGame } = require('../../shared/game/initialization');
+const { startNextRound: startNextRoundFromState } = require('../../shared/game/round');
+const { finalizeGame } = require('../../shared/game/gameEnd');
 const actionHandlers = require('../../shared/game/actions');
 
 // Types matching the server game state

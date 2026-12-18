@@ -161,6 +161,16 @@ export function useServerProfile(): UseServerProfileResult {
   // Check if data is stale
   const isStale = lastFetchTime ? Date.now() - lastFetchTime > CACHE_TTL : true;
   
+  const fetchFreshData = useCallback(async () => {
+    const data = await fetchServerProfile();
+    if (data) {
+      setProfileData(data);
+      setLastFetchTime(Date.now());
+      await setCache(data);
+    }
+    return data;
+  }, []);
+  
   // Load profile data
   const loadProfile = useCallback(async (showLoading = true, forceRefresh = false) => {
     if (showLoading) setIsLoading(true);
@@ -185,25 +195,15 @@ export function useServerProfile(): UseServerProfileResult {
       
       // Fetch from server
       await fetchFreshData();
-    } catch (err) {
+    } catch {
       setError('Failed to load profile data');
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, []);
+  }, [fetchFreshData]);
   
   // Fetch fresh data from server
-  const fetchFreshData = useCallback(async () => {
-    const data = await fetchServerProfile();
-    if (data) {
-      setProfileData(data);
-      setLastFetchTime(Date.now());
-      await setCache(data);
-    }
-    return data;
-  }, []);
-  
   // Refresh handler
   const refresh = useCallback(async () => {
     setIsRefreshing(true);
@@ -249,7 +249,7 @@ export function useServerProfile(): UseServerProfileResult {
       // Refresh data after update
       await refresh();
       return true;
-    } catch (err) {
+    } catch {
       setError('Failed to update profile');
       return false;
     } finally {
@@ -280,7 +280,7 @@ export function useServerProfile(): UseServerProfileResult {
         clearInterval(refreshIntervalRef.current);
       }
     };
-  }, []);
+  }, [loadProfile, isLoading, profileData, fetchFreshData]);
   
   return {
     profileData,

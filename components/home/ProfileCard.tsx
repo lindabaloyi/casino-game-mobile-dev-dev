@@ -6,7 +6,6 @@
 
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 
 interface ProfileCardProps {
   profile: {

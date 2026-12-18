@@ -3,10 +3,9 @@
  * Handles real-time notifications via Socket.IO using shared socket
  */
 
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { Socket } from 'socket.io-client';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../auth';
-import { getSocket, onSocketStateChange, getCurrentSocket } from '../multiplayer/socketManager';
+import { onSocketStateChange, getCurrentSocket } from '../multiplayer/socketManager';
 
 export interface Notification {
   id: string;

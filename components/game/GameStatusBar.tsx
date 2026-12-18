@@ -37,7 +37,6 @@ export const GameStatusBar = React.memo(function GameStatusBar({
   showTimer = false,
   isLowTime = false,
 }: Props) {
-  const isMyTurn = currentPlayer === playerNumber;
   const isPartyMode = playerCount === 4;
 
   return (

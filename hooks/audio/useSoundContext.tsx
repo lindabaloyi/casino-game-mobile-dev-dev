@@ -9,7 +9,7 @@
  */
 
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
-import { Audio, AVPlaybackStatus } from 'expo-av';
+import { Audio } from 'expo-av';
 
 // Sound file path
 const BACKGROUND_MUSIC = require('../../assets/sound effects/background sound official.m4a');
@@ -48,12 +48,6 @@ export function SoundProvider({ children }: SoundProviderProps) {
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const [isMusicMuted, setIsMusicMuted] = useState(true);  // Muted by default
   const [isInGame, setIsInGame] = useState(false);
-
-  // Calculate current volume based on game mode
-  const getCurrentVolume = useCallback(() => {
-    const baseVol = isMusicMuted ? 0 : BASE_VOLUME;
-    return isInGame ? baseVol * IN_GAME_VOLUME_SCALE : baseVol;
-  }, [isMusicMuted, isInGame]);
 
   // Load and start background music
   const startMusic = useCallback(async () => {

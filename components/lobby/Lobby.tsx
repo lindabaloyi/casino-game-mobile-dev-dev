@@ -21,8 +21,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Socket } from 'socket.io-client';
 import { PlayerCard } from './PlayerCard';
 import { GameMode, ModeConfig } from '../../utils/modeConfig';
-import { useLobby } from '../../hooks/multiplayer';
-import { getAvatarEmoji, getPingColor, getPingIcon } from '../../hooks/multiplayer';
+import { useLobby, getAvatarEmoji, getPingColor, getPingIcon } from '../../hooks/multiplayer';
 
 interface LobbyProps {
   mode: GameMode;
@@ -52,7 +51,7 @@ export const Lobby: React.FC<LobbyProps> = ({
   const { height } = useWindowDimensions();
   const needsScroll = height < 600;
 
-  const { displayPlayers, isInLobby, roomCode, isReady, toggleReady, players } = useLobby(socket ?? null, mode);
+  const { displayPlayers, roomCode, isReady, toggleReady, players } = useLobby(socket ?? null, mode);
 
   const effectiveRoomCode = externalRoomCode ?? roomCode;
   const effectiveIsReady = externalIsReady ?? isReady;

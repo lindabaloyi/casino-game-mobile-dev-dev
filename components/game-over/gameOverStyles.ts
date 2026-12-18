@@ -4,7 +4,7 @@
  * across all game modes (tournament, head-to-head, group play, party mode)
  */
 
-import { Animated, StyleSheet, DimensionValue, FlexAlignType } from 'react-native';
+import { Animated, DimensionValue, FlexAlignType } from 'react-native';
 
 // ============================================================================
 // COLOR SCHEME

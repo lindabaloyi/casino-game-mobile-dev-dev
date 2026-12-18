@@ -10,7 +10,7 @@
  * 4. No alternative plays exist (no build extensions, no other captures)
  */
 
-import { useMemo, useCallback } from 'react';
+import { useMemo } from 'react';
 import { Card, TempStack, BuildStack } from '../../shared/game/types';
 import { getBuildHint } from '../../shared/game/buildCalculator';
 

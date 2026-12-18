@@ -20,7 +20,7 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { getTeamFromIndex, getPlayerPositionLabel } from '../../shared/game/team';
-import { getTeamColors, getPlayerColors, TEAM_A_COLORS, TEAM_B_COLORS, type TeamColors, type TeamId } from '../../constants/teamColors';
+import { getPlayerColors, TEAM_A_COLORS, TEAM_B_COLORS, type TeamColors, type TeamId } from '../../constants/teamColors';
 
 interface TurnIndicatorProps {
   /** Current player index (the one whose turn it is) */

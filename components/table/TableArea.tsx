@@ -9,7 +9,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { CardBounds, TempStackBounds, BuildStackBounds, CapturedCardBounds, CapturePileBounds } from '../../hooks/drag';
-import { Card, TempStack, BuildStack, TableItem, isLooseCard, isTempStack, isBuildStack, AnyStack } from '../../shared/game/types';
+import { Card, TempStack, BuildStack, TableItem, isTempStack, isLooseCard, isBuildStack } from '../../shared/game/types';
 import { CapturedCardsView } from './CapturedCardsView';
 import { OpponentDragState } from '../../hooks/multiplayer';
 
@@ -22,7 +22,6 @@ import { TableItemRenderer } from './items/TableItemRenderer';
 // Overlays
 import { DropHint } from './overlays/DropHint';
 import { StackOverlay } from './overlays/StackOverlay';
-import { ExtensionOverlay } from './overlays/ExtensionOverlay';
 
 // Visibility utility
 import { useCardVisibility } from './utils/cardVisibility';
@@ -211,10 +210,6 @@ export function TableArea({
 }: Props) {
   // Separate item types
   const tempStacks = tableCards.filter(isTempStack) as TempStack[];
-  const stacks = tableCards.filter((item): item is AnyStack => 
-    isTempStack(item) || isBuildStack(item)
-  );
-  const looseCards = tableCards.filter(isLooseCard) as Card[];
 
   // Visibility logic
   const { isCardHidden } = useCardVisibility(opponentDrag);

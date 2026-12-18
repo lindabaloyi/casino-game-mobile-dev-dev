@@ -5,13 +5,7 @@
  */
 
 import { useCallback, useRef, useEffect } from 'react';
-import { Audio, AVPlaybackStatus } from 'expo-av';
-
-interface SoundFiles {
-  cardContact: any;  // require() returns an object
-  capture: any;
-  button: any;
-}
+import { Audio } from 'expo-av';
 
 interface SoundObjects {
   cardContact: Audio.Sound | null;
@@ -37,9 +31,6 @@ export function useSound() {
     shiya: null,
   });
 
-  // Mute state for background music
-  const isMutedRef = useRef(false);
-  
   const isLoadedRef = useRef(false);
 
   // Load all sound files on mount
@@ -97,24 +88,14 @@ export function useSound() {
     loadSounds();
 
     // Cleanup on unmount
+    const loadedSounds = soundsRef.current;
+
     return () => {
       const cleanup = async () => {
         try {
-          if (soundsRef.current.cardContact) {
-            await soundsRef.current.cardContact.unloadAsync();
-          }
-          if (soundsRef.current.capture) {
-            await soundsRef.current.capture.unloadAsync();
-          }
-          if (soundsRef.current.trail) {
-            await soundsRef.current.trail.unloadAsync();
-          }
-          if (soundsRef.current.button) {
-            await soundsRef.current.button.unloadAsync();
-          }
-          if (soundsRef.current.shiya) {
-            await soundsRef.current.shiya.unloadAsync();
-          }
+          await Promise.all(
+            Object.values(loadedSounds).map(sound => sound?.unloadAsync())
+          );
         } catch (error) {
           console.error('[useSound] Error cleaning up sounds:', error);
         }
@@ -241,16 +222,6 @@ export function useSound() {
     } catch (error) {
       console.error('[useSound] Error playing shiya sound:', error);
     }
-  }, []);
-
-  // Toggle mute - now just delegates to SoundContext
-  const toggleMute = useCallback(async () => {
-    // This is now handled by useSoundContext
-  }, []);
-
-  // Check if background music is muted
-  const isMuted = useCallback(() => {
-    return isMutedRef.current;
   }, []);
 
   return {

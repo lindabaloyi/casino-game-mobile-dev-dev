@@ -11,20 +11,17 @@ import {
   TouchableOpacity,
   ScrollView,
   Modal,
-  Dimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useFriends, FriendRequest } from '../../hooks/player';
 import { useNotifications, Notification } from '../../hooks/notifications';
-import { AVATAR_OPTIONS } from '../../hooks/player';
+import { useFriends, FriendRequest, AVATAR_OPTIONS } from '../../hooks/player';
 
 interface NotificationPanelProps {
   visible: boolean;
   onClose: () => void;
 }
 
-const { height } = Dimensions.get('window');
 
 export function NotificationPanel({ visible, onClose }: NotificationPanelProps) {
   const router = useRouter();

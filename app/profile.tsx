@@ -19,10 +19,8 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MusicToggleButton } from '../components/ui/MusicToggleButton';
-import { usePlayerProfile, AVATAR_OPTIONS, AvatarId } from '../hooks/player';
-import { useServerProfile } from '../hooks/player';
+import { usePlayerProfile, AVATAR_OPTIONS, AvatarId, useServerProfile } from '../hooks/player';
 import { useAuth } from '../hooks/auth';
 
 // In-game color scheme - matching leaderboards/stats/friends
@@ -47,7 +45,6 @@ export default function ProfileScreen() {
   const needsScroll = screenHeight < 650;
   const scaleFactor = width < 380 ? 0.85 : 1;
   
-  const titleSize = Math.round(26 * scaleFactor);
   const avatarSize = Math.round(60 * scaleFactor);
   const nameSize = Math.round(22 * scaleFactor);
   const statValueSize = Math.round(22 * scaleFactor);
@@ -55,9 +52,9 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { profile, updateUsername, updateAvatar, resetStats, isLoading: localLoading, error: localError, forceRefresh } = usePlayerProfile();
   const { profileData, isLoading: serverLoading, isRefreshing, error: serverError, refresh, forceRefresh: serverForceRefresh, hasData: serverHasData } = useServerProfile();
-  const { isAuthenticated, user, isLoading: authLoading } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [refreshing, setRefreshing] = useState(false);
-  const [isSavingUsername, setIsSavingUsername] = useState(false);
+  const [, setIsSavingUsername] = useState(false);
   const [isSavingAvatar, setIsSavingAvatar] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 

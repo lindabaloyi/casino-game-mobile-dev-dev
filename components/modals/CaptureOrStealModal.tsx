@@ -15,7 +15,6 @@ import {
 import { ModalSurface } from './core/ModalSurface';
 import { PlayingCard } from '../cards/PlayingCard';
 import { Card } from '../../shared/game/types';
-import { getTeamButtonStyle } from './core/ModalDesignSystem';
 
 interface CaptureOrStealModalProps {
   visible: boolean;

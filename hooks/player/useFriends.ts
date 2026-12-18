@@ -40,11 +40,6 @@ export interface FriendRequest {
   isIncoming: boolean;
 }
 
-interface FriendsRequests {
-  incoming: FriendRequest[];
-  outgoing: FriendRequest[];
-}
-
 interface UseFriendsResult {
   friends: Friend[];
   pendingRequests: FriendRequest[];
@@ -162,7 +157,7 @@ export function useFriends(): UseFriendsResult {
           const AsyncStorage = require('@react-native-async-storage/async-storage').default;
           await AsyncStorage.removeItem('casino_auth_token');
           await AsyncStorage.removeItem('casino_auth_user');
-        } catch (e) { /* ignore */ }
+        } catch { /* ignore */ }
         return { success: false, error: 'Session expired. Please log in again.' };
       }
 

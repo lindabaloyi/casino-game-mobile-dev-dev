@@ -3,7 +3,7 @@
  * Search for players by username with dropdown results
  */
 
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -15,8 +15,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useUserSearch, SearchResult } from '../../hooks/player';
-import { AVATAR_OPTIONS } from '../../hooks/player';
+import { useUserSearch, SearchResult, AVATAR_OPTIONS } from '../../hooks/player';
 
 // In-game color scheme - matching leaderboards.tsx
 const COLORS = {
