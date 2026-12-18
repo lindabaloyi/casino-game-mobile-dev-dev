@@ -93,6 +93,10 @@ try {
         data.payload || {}
       );
 
+      if (!newState || !Array.isArray(newState.players)) {
+        throw new Error('Action returned invalid state');
+      }
+
       // Preserve server-side Shiya recall expiry cleanup.
       if (newState.shiyaRecalls) {
         const now = Date.now();
@@ -106,11 +110,10 @@ try {
         }
       }
 
-      this.gameManager.saveGameState(gameId, newState);
-      
-      if (!newState || !newState.players) {
-        throw new Error('Action returned invalid state');
+      if (newState.gameOver) {
+        this.gameManager.saveGameState(gameId, newState);
       }
+      
       
       // KISS: If game is marked as over (e.g., disqualification), broadcast game-over immediately
       if (newState.gameOver) {
@@ -160,6 +163,7 @@ try {
       if (roundCheck.ended) {
         this._handleRoundEnd(gameId, newState, isPartyGame, data, roundCheck);
       } else {
+        this.gameManager.saveGameState(gameId, newState);
         this.broadcaster.broadcastGameUpdate(gameId, newState, this.unifiedMatchmaking);
       }
     } catch (err) {

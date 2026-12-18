@@ -1,0 +1,134 @@
+GAME FOLDER AUDIT - 12/18/2026 11:37:30
+PROJECT ROOT: C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game
+GAME ROOT: C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game
+
+===== FOLDER STRUCTURE =====
+Folder PATH listing
+Volume serial number is ACC2-AD4C
+C:\USERS\LB\DESKTOP\LINDA BALOYI\MADGAMES\DEV\CASINO-GAME\SHARED\GAME
+|   ActionRouter.js
+|   buildCalculator.js
+|   clone.js
+|   constants.js
+|   deck.js
+|   gameEnd.js
+|   index.js
+|   initialization.js
+|   multiplayer.types.ts
+|   recallHelpers.js
+|   round.js
+|   scoring.js
+|   stackId.js
+|   team.d.ts
+|   team.js
+|   tempStackHelpers.js
+|   turn.js
+|   types.ts
+|   validation.js
+|   
++---actions
+|       acceptBuildExtension.js
+|       acceptTemp.js
+|       addToBuild.js
+|       addToCapture.js
+|       addToTemp.js
+|       advanceFromQualificationReview.test.js
+|       cancelCapture.js
+|       cancelTemp.js
+|       capture.js
+|       captureOpponent.js
+|       captureOwn.js
+|       captureTemp.js
+|       choice.js
+|       completeCapture.js
+|       createTemp.js
+|       declineBuildExtension.js
+|       disqualify.js
+|       dropToCapture.js
+|       endTurn.js
+|       extendBuild.js
+|       friendBuildDrop.js
+|       index.js
+|       noop.js
+|       opponentBuildDrop.js
+|       playFromCaptures.js
+|       qualification-review-gameover.test.js
+|       recall.js
+|       setTempBuildValue.js
+|       stackDrop.js
+|       startBuildCapture.js
+|       startTournament.js
+|       stealBuild.js
+|       tournament-flow.test.js
+|       trail.js
+|       
++---smart-router
+|   |   index.js
+|   |   Router.js
+|   |   
+|   +---handlers
+|   |       FriendlyBuildHandler.js
+|   |       OpponentBuildHandler.js
+|   |       TempStackDropHandler.js
+|   |       
+|   +---helpers
+|   |       StackHelper.js
+|   |       
+|   +---routers
+|   |       CaptureRouter.js
+|   |       ExtendRouter.js
+|   |       LooseCardRouter.js
+|   |       TempRouter.js
+|   |       TrailRouter.js
+|   |       
+|   \---validators
+|           CardSourceValidator.js
+|           StealValidator.js
+|           
+\---tutorials
+        index.js
+        tutorialData.js
+        
+
+===== FILES LOOSE IN shared\game ROOT =====
+
+Name                 Extension Length FullName
+----                 --------- ------ --------
+ActionRouter.js      .js         7054 C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\ActionRouter.js
+buildCalculator.js   .js        11756 C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\buildCalculator.js
+clone.js             .js          290 C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\clone.js
+constants.js         .js          411 C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\constants.js
+deck.js              .js         1298 C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\deck.js
+gameEnd.js           .js         1858 C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\gameEnd.js
+index.js             .js         1907 C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\index.js
+initialization.js    .js         7945 C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\initialization.js
+multiplayer.types.ts .ts         4823 C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\multiplayer.types.ts
+recallHelpers.js     .js         6022 C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\recallHelpers.js
+round.js             .js         3478 C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\round.js
+scoring.js           .js        19116 C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\scoring.js
+stackId.js           .js          983 C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\stackId.js
+team.d.ts            .ts         1123 C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\team.d.ts
+team.js              .js         4574 C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\team.js
+tempStackHelpers.js  .js         3019 C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\tempStackHelpers.js
+turn.js              .js        10450 C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\turn.js
+types.ts             .ts         4811 C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\types.ts
+validation.js        .js         1927 C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\validation.js
+
+
+
+===== ALL FILES BY EXTENSION =====
+
+Name Count
+---- -----
+.js     65
+.ts      3
+
+
+
+===== POSSIBLE DUPLICATE FILENAMES =====
+
+FILE: index.js
+C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\index.js
+C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\actions\index.js
+C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\smart-router\index.js
+C:\Users\LB\Desktop\Linda Baloyi\MadGames\dev\casino-game\shared\game\tutorials\index.js

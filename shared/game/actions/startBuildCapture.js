@@ -201,7 +201,7 @@ function startBuildCapture(state, payload, playerIndex) {
   }
 
   // --- GUARDRAIL: Prevent startBuildCapture when player has active extendBuild ---
-  const hasPendingExtension = state.tableCards?.some(
+  const hasPendingExtension = newState.tableCards?.some(
     tc => tc.type === 'build_stack' &&
          tc.owner === playerIndex &&
          (tc.pendingExtension?.cards?.length > 0 || tc.pendingExtension?.looseCard)
@@ -214,7 +214,7 @@ function startBuildCapture(state, payload, playerIndex) {
   console.log('[startBuildCapture] Searching for card', card, 'with source', cardSource);
   
   // Locate the card at the claimed source (now supports 'captured' for any player's pile)
-  const cardInfo = findCardAtSource(state, card, cardSource, playerIndex);
+  const cardInfo = findCardAtSource(newState, card, cardSource, playerIndex);
   if (!cardInfo.found) {
     throw new Error(`startBuildCapture: card ${card.rank}${card.suit} not found at source ${cardSource}`);
   }

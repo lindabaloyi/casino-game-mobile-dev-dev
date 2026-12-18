@@ -29,6 +29,7 @@ const OUT_OF_TURN_ACTIONS = ['shiya', 'recall', 'advanceFromQualificationReview'
  */
 function createActionRouter(config = {}) {
   const handlers = config.handlers ?? require('./actions');
+  const smartRouter = new Router();
   
   const router = {
     /**
@@ -77,8 +78,7 @@ function createActionRouter(config = {}) {
       }
 
       // 3. Smart routing: let Router decide what handler to call
-      const router = new Router();
-      const { type: finalType, payload: finalPayload } = router.route(
+      const { type: finalType, payload: finalPayload } = smartRouter.route(
         actionType,
         payload || {},
         state,
