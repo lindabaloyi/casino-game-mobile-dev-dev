@@ -60,6 +60,32 @@ class SocketRegistry {
    * A socket mapping is deleted only if it still belongs
    * to the game being cleaned up.
    */
+  /**
+   * Remove one socket from its current game's registry mappings.
+   * Does not end the game or affect other players.
+   */
+  removeSocketFromGame(socketId) {
+    const info = this.socketGameMap.get(socketId);
+    if (!info || !info.gameId) return null;
+
+    const { gameId } = info;
+    const remainingSockets = (
+      this.gameSocketsMap.get(gameId) || []
+    ).filter(id => id !== socketId);
+
+    if (remainingSockets.length === 0) {
+      this.gameSocketsMap.delete(gameId);
+    } else {
+      this.gameSocketsMap.set(gameId, remainingSockets);
+    }
+
+    const currentInfo = this.socketGameMap.get(socketId);
+    if (currentInfo && currentInfo.gameId === gameId) {
+      this.socketGameMap.delete(socketId);
+    }
+
+    return { ...info, remainingSockets };
+  }
   cleanupGame(gameId) {
     const socketIds = this.gameSocketsMap.get(gameId) || [];
 

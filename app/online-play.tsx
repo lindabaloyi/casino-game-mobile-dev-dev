@@ -92,6 +92,21 @@ export default function OnlinePlayScreen() {
   // Game state - listens for game-start, game-update
   const game = useGameStateSync(socket);
 
+  // A normal game is aborted when any participant leaves.
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleGameAborted = () => {
+      router.replace('/(tabs)');
+    };
+
+    socket.on('game-aborted', handleGameAborted);
+
+    return () => {
+      socket.off('game-aborted', handleGameAborted);
+    };
+  }, [socket, router]);
+
   const opponentDrag = useOpponentDrag(socket);
 
   useEffect(() => {
@@ -187,6 +202,7 @@ export default function OnlinePlayScreen() {
         game.requestSync();
       }}
       onBackToMenu={() => {
+        socket?.emit('leave-game');
         router.replace('/(tabs)');
       }}
       error={error}

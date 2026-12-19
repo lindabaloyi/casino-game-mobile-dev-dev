@@ -542,6 +542,60 @@ function attachSocketHandlers(socket, services) {
 
   // ── Game Coordination Handlers ──────────────────────────────────────
 
+  // Leaving a normal game aborts the game for every participant.
+  // Tournament registration and qualifying-round behavior remain unchanged.
+  socket.on('leave-game', () => {
+    const socketInfo = unifiedMatchmaking.socketRegistry.get(socket.id);
+
+    if (!socketInfo || !socketInfo.gameId) {
+      socket.emit('leave-game-result', { success: true });
+      return;
+    }
+
+    const gameId = socketInfo.gameId;
+    const gameState = gameManager.getGameState(gameId);
+    const isTournament =
+      socketInfo.gameType === 'tournament' ||
+      !!gameState?.tournamentMode ||
+      !!gameState?.tournamentId;
+
+    if (isTournament) {
+      socket.emit('leave-game-result', {
+        success: false,
+        reason: 'tournament-unchanged'
+      });
+      return;
+    }
+
+    // Notify every participant before clearing the socket registry.
+    broadcaster.broadcastToGame(gameId, 'game-aborted', {
+      gameId,
+      reason: 'player-left',
+      leavingSocketId: socket.id
+    });
+
+    socket.emit('leave-game-result', {
+      success: true,
+      gameId
+    });
+
+    // Remove every participant from the old Socket.IO game room.
+    const gameSocketIds =
+      unifiedMatchmaking.socketRegistry.getGameSockets(gameId);
+
+    gameSocketIds.forEach(socketId => {
+      const gameSocket = io.sockets.sockets.get(socketId);
+      gameSocket?.leave(gameId);
+    });
+
+    unifiedMatchmaking.socketRegistry.cleanupGame(gameId);
+    gameManager.endGame(gameId);
+    gameManager.clearClientReadyStatus(gameId);
+
+    console.log(
+      `[LeaveGame] Normal game ${gameId} aborted because socket ${socket.id} left`
+    );
+  });
   socket.on('game-action', data => {
     coordinator.handleGameAction(socket, data);
   });
