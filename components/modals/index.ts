@@ -11,3 +11,5 @@ export { ShiyaRecallModal } from './ShiyaRecallModal';
 export { StealBuildModal } from './StealBuildModal';
 
 export * from './core';
+export { OpponentExitModal } from './OpponentExitModal';
+

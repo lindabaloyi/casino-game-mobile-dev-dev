@@ -22,6 +22,8 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Lobby } from '../components/lobby/Lobby';
 import { GameRoomContainer } from '../components/lobby/GameRoomContainer';
 import { ErrorScreen } from '../components/lobby/ErrorScreen';
+import { OpponentExitModal } from '../components/modals/OpponentExitModal';
+import type { OpponentExitReason } from '../components/modals/OpponentExitModal';
 import {
   useSocketConnection,
   useOpponentDrag,
@@ -44,6 +46,7 @@ export default function OnlinePlayScreen() {
 
   // Server action error state
   const [error, setError] = useState<string | null>(null);
+  const [opponentExitReason, setOpponentExitReason] = useState<OpponentExitReason | null>(null);
 
   const clearError = useCallback(() => {
     setError(null);
@@ -92,20 +95,35 @@ export default function OnlinePlayScreen() {
   // Game state - listens for game-start, game-update
   const game = useGameStateSync(socket);
 
-  // A normal game is aborted when any participant leaves.
+  // Notify the remaining player when an opponent leaves a normal game.
+  // Tournament behavior is intentionally unchanged.
   useEffect(() => {
-    if (!socket) return;
+    if (!socket || mode === 'tournament') return;
 
-    const handleGameAborted = () => {
-      router.replace('/(tabs)');
+    const handleGameAborted = (data?: {
+      leavingSocketId?: string;
+      reason?: string;
+    }) => {
+      // The player who chose to leave already navigates away locally.
+      if (data?.leavingSocketId === socket.id) return;
+
+      if (data?.reason === 'player-left') {
+        setOpponentExitReason('left');
+      }
+    };
+
+    const handlePlayerDisconnected = () => {
+      setOpponentExitReason('disconnected');
     };
 
     socket.on('game-aborted', handleGameAborted);
+    socket.on('player-disconnected', handlePlayerDisconnected);
 
     return () => {
       socket.off('game-aborted', handleGameAborted);
+      socket.off('player-disconnected', handlePlayerDisconnected);
     };
-  }, [socket, router]);
+  }, [socket, mode]);
 
   const opponentDrag = useOpponentDrag(socket);
 
@@ -192,7 +210,8 @@ export default function OnlinePlayScreen() {
 
   // Game state exists - show game board
   return (
-    <GameRoomContainer
+    <>
+      <GameRoomContainer
       gameState={game.gameState}
       gameOverData={game.gameOverData}
       playerNumber={game.playerNumber}
@@ -212,6 +231,15 @@ export default function OnlinePlayScreen() {
       emitDragMove={opponentDrag?.emitDragMove}
       emitDragEnd={opponentDrag?.emitDragEnd}
     />
+      <OpponentExitModal
+        visible={opponentExitReason !== null}
+        reason={opponentExitReason}
+        onReturnToMenu={() => {
+          setOpponentExitReason(null);
+          router.replace('/(tabs)');
+        }}
+      />
+    </>
   );
 }
 
@@ -238,4 +266,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
 });
+
+
 
