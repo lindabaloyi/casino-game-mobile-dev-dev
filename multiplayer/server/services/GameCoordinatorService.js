@@ -116,7 +116,10 @@ try {
       
       
       // KISS: If game is marked as over (e.g., disqualification), broadcast game-over immediately
-      if (newState.gameOver) {
+      if (
+        newState.gameOver &&
+        !this.tournamentCoordinator.isTournamentActive(newState)
+      ) {
         console.log(`[Coordinator] Game over triggered by action, broadcasting game-over`);
         this.broadcaster.broadcastToGame(gameId, 'game-over', {
           gameOver: true,
@@ -191,23 +194,18 @@ try {
       console.log(`[ROUND_END] Tournament mode - calling coordinator for score accumulation`);
       const result = this.tournamentCoordinator.handleRoundEnd(newState, gameId, lastAction);
       
-      // Always emit game-over via _handleGameOver (unified approach)
-      if (gameOverCheck.gameOver) {
-        console.log(`[ROUND_END] Emitting game-over for tournament hand via _handleGameOver`);
+      // A completed hand does not necessarily mean the tournament is over.
+      if (result.state.tournamentPhase === 'COMPLETED') {
+        console.log(`[ROUND_END] Tournament completed; emitting final game-over`);
         this._handleGameOver(gameId, result.state, isPartyGame, false);
         return;
       }
-      
-      // If not game over, continue with next round
-      const nextState = RoundValidator.prepareNextRound(result.state);
-      if (nextState) {
-        this.gameManager.saveGameState(gameId, nextState);
-        this.broadcaster.broadcastGameUpdate(gameId, nextState, this.unifiedMatchmaking);
-      } else {
-        this._handleGameOver(gameId, result.state, isPartyGame, true);
-      }
-      return;
-    }
+
+      // Keep the tournament active between hands.
+      result.state.gameOver = false;
+      this.gameManager.saveGameState(gameId, result.state);
+      this.broadcaster.broadcastGameUpdate(gameId, result.state, this.unifiedMatchmaking);
+      return;    }
 
     // Non-tournament game over handling
     if (gameOverCheck.gameOver) {

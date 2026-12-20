@@ -29,8 +29,7 @@ export function useGameOverLifecycle({
     gameOverData?.tournamentPhase ?? gameState.tournamentPhase;
 
   const isTournamentComplete =
-    currentTournamentPhase === 'COMPLETED' ||
-    gameState.gameOver;
+    currentTournamentPhase === 'COMPLETED';
 
   const localPlayerScore = gameState.scores?.[playerNumber] ?? 0;
   const maxScore = Math.max(...(gameState.scores ?? [0]));
