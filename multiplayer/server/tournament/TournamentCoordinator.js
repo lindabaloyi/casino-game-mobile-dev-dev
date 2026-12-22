@@ -239,64 +239,120 @@ class TournamentCoordinator {
             );
         }
 
-        tournament.phase = decision.nextPhase;
-        tournament.status = 'active';
+        // Hold the completed qualifying game on the review screen.
+        // The server alone advances the tournament after 10 seconds.
+        gameState.tournamentPhase = 'QUALIFICATION_REVIEW';
+        gameState.qualificationCountdown = 10;
+        gameState.tournamentStatus = 'qualification_review';
 
-        console.log('[TOURNAMENT][PHASE_TRANSITION]', {
-            tournamentId: tournament.id,
-            previousPhase: 'QUALIFYING',
-            nextPhase: tournament.phase,
-            qualifiedPlayerCount: qualifiedIds.length
-        });
+        tournament.status = 'qualifying_completed';
 
-        console.log('[TOURNAMENT][SEMI_FINAL][CREATE_BEGIN]', {
+        console.log('[TOURNAMENT][QUALIFICATION_REVIEW][STARTED]', {
             tournamentId: tournament.id,
             qualifyingGameId: gameId,
-            phase: tournament.phase,
+            countdownSeconds: 10,
             qualifiedPlayerIds: qualifiedIds,
-            activePlayerCount: tournament.players.filter(
-                player => !player.eliminated
-            ).length
+            eliminatedPlayerIds: eliminatedIds
         });
 
-        let nextGame;
-        try {
-            nextGame = this.gameFactory.createPhaseGame(tournament);
-        } catch (error) {
-            console.error('[TOURNAMENT][SEMI_FINAL][CREATE_FAILED]', {
+        this.gameManager.saveGameState(gameId, gameState);
+
+        this.broadcaster.broadcastGameUpdate(
+            gameId,
+            gameState,
+            this.matchmaking
+        );
+
+        // Ensure only one review timer is active for this tournament.
+        if (tournament.qualificationReviewTimer) {
+            clearTimeout(tournament.qualificationReviewTimer);
+        }
+
+        tournament.qualificationReviewTimer = setTimeout(() => {
+            // Guard against stale timers and duplicate phase transitions.
+            if (
+                tournament.currentGameId !== gameId ||
+                tournament.phase !== 'QUALIFYING' ||
+                tournament.status !== 'qualifying_completed'
+            ) {
+                console.warn('[TOURNAMENT][QUALIFICATION_REVIEW][SKIPPED]', {
+                    tournamentId: tournament.id,
+                    qualifyingGameId: gameId,
+                    currentGameId: tournament.currentGameId,
+                    currentPhase: tournament.phase,
+                    currentStatus: tournament.status
+                });
+                return;
+            }
+
+            tournament.qualificationReviewTimer = null;
+
+            console.log('[TOURNAMENT][QUALIFICATION_REVIEW][COMPLETE]', {
+                tournamentId: tournament.id,
+                qualifyingGameId: gameId
+            });
+
+            tournament.phase = decision.nextPhase;
+            tournament.status = 'active';
+
+            console.log('[TOURNAMENT][PHASE_TRANSITION]', {
+                tournamentId: tournament.id,
+                previousPhase: 'QUALIFYING',
+                nextPhase: tournament.phase,
+                qualifiedPlayerCount: qualifiedIds.length
+            });
+
+            console.log('[TOURNAMENT][SEMI_FINAL][CREATE_BEGIN]', {
                 tournamentId: tournament.id,
                 qualifyingGameId: gameId,
                 phase: tournament.phase,
                 qualifiedPlayerIds: qualifiedIds,
-                message: error.message,
-                stack: error.stack
+                activePlayerCount: tournament.players.filter(
+                    player => !player.eliminated
+                ).length
             });
-            throw error;
-        }
 
-        gameState.nextPhaseGameId = nextGame.gameId;
+            try {
+                const nextGame = this.gameFactory.createPhaseGame(tournament);
 
-        console.log('[TOURNAMENT][SEMI_FINAL][STARTED]', {
-            tournamentId: tournament.id,
-            gameId: nextGame.gameId,
-            playerCount: nextGame.gameState.players.length,
-            players: nextGame.gameState.players.map(
-                player => player.userId || player.id
-            )
-        });
+                gameState.nextPhaseGameId = nextGame.gameId;
+                this.gameManager.saveGameState(gameId, gameState);
+
+                console.log('[TOURNAMENT][SEMI_FINAL][STARTED]', {
+                    tournamentId: tournament.id,
+                    gameId: nextGame.gameId,
+                    playerCount: nextGame.gameState.players.length,
+                    players: nextGame.gameState.players.map(
+                        player => player.userId || player.id
+                    )
+                });
+            } catch (error) {
+                console.error('[TOURNAMENT][SEMI_FINAL][CREATE_FAILED]', {
+                    tournamentId: tournament.id,
+                    qualifyingGameId: gameId,
+                    phase: tournament.phase,
+                    qualifiedPlayerIds: qualifiedIds,
+                    message: error.message,
+                    stack: error.stack
+                });
+
+                // Avoid silently leaving the tournament marked active
+                // if semifinal creation fails.
+                tournament.status = 'semi_final_creation_failed';
+            }
+        }, 10000);
 
         return {
             processed: true,
             tiePending: false,
             qualified: decision.qualified,
             eliminated: decision.eliminated,
-            nextPhase: tournament.phase,
-            nextGameId: nextGame.gameId,
+            nextPhase: 'QUALIFICATION_REVIEW',
+            nextGameId: null,
             state: gameState,
             results
         };
     }
-
     handlePhaseGameCompleted(gameId, gameState) {
         const phase = gameState?.tournamentPhase;
 
@@ -497,3 +553,4 @@ class TournamentCoordinator {
 }
 
 module.exports = TournamentCoordinator;
+
