@@ -122,7 +122,8 @@ router.post('/register', async (req, res) => {
     const { password: _, ...userWithoutPassword } = user;
     res.status(201).json({ 
       success: true, 
-      user: userWithoutPassword,
+      token,
+  user: userWithoutPassword,
       mergedStats: { wins: mergedWins, losses: mergedLosses, totalGames: mergedTotalGames }
     });
   } catch (error) {
@@ -267,6 +268,7 @@ router.post('/login', async (req, res) => {
     const { password: _, ...userWithoutPassword } = user;
     res.json({ 
       success: true, 
+      token,
       user: userWithoutPassword,
       mergedStats
     });
@@ -282,7 +284,12 @@ router.post('/login', async (req, res) => {
  */
 router.get('/me', async (req, res) => {
   try {
-    const token = req.cookies?.auth_token;
+    const authHeader = req.headers.authorization;
+    const bearerToken = authHeader?.startsWith('Bearer ')
+      ? authHeader.slice(7)
+      : null;
+    const token = req.cookies?.auth_token || bearerToken;
+    console.info('[AuthDebug] /api/auth/me credentials', { cookieTokenPresent: Boolean(req.cookies?.auth_token), bearerTokenPresent: Boolean(bearerToken), tokenPresent: Boolean(token) });
     if (!token) {
       return res.status(401).json({ error: 'Not authenticated' });
     }

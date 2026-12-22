@@ -54,7 +54,9 @@ export function useAuth() {
   const loadSession = async () => {
     debugLog('loadSession', 'Starting session load');
     try {
+      const token = await AsyncStorage.getItem('casino_auth_token');
       const response = await fetch(`${API_BASE}/api/auth/me`, {
+        headers: token ? { Authorization: 'Bearer ' + token } : {},
         credentials: 'include',
       });
 
@@ -83,7 +85,9 @@ export function useAuth() {
 
   const verifySessionServer = async (): Promise<boolean> => {
     try {
+      const token = await AsyncStorage.getItem('casino_auth_token');
       const response = await fetch(`${API_BASE}/api/auth/me`, {
+        headers: token ? { Authorization: 'Bearer ' + token } : {},
         credentials: 'include',
       });
 
@@ -133,10 +137,12 @@ export function useAuth() {
       const data = await response.json();
 
       if (data.success) {
-        if (guestProfile || guestGameProgress) {
-          debugLog('login', 'Clearing guest data after login');
-          await AsyncStorage.removeItem(GUEST_PROFILE_KEY);
-          await AsyncStorage.removeItem(GUEST_GAME_PROGRESS_KEY);
+        if (data.token) {
+          console.info('[AuthDebug] JWT returned; saving token');
+          await AsyncStorage.setItem('casino_auth_token', data.token);
+          console.info('[AuthDebug] JWT saved to AsyncStorage');
+        } else {
+          console.warn('[AuthDebug] Auth response has no JWT');
         }
 
         setAuthState({
@@ -186,10 +192,12 @@ export function useAuth() {
       const data = await response.json();
 
       if (data.success) {
-        if (guestProfile || guestGameProgress) {
-          debugLog('register', 'Clearing guest data after registration');
-          await AsyncStorage.removeItem(GUEST_PROFILE_KEY);
-          await AsyncStorage.removeItem(GUEST_GAME_PROGRESS_KEY);
+        if (data.token) {
+          console.info('[AuthDebug] JWT returned; saving token');
+          await AsyncStorage.setItem('casino_auth_token', data.token);
+          console.info('[AuthDebug] JWT saved to AsyncStorage');
+        } else {
+          console.warn('[AuthDebug] Auth response has no JWT');
         }
 
         setAuthState({
@@ -221,6 +229,7 @@ export function useAuth() {
     }
 
     try {
+      await AsyncStorage.removeItem('casino_auth_token');
       await AsyncStorage.removeItem('player_profile');
       await AsyncStorage.removeItem('server_profile_cache');
       await AsyncStorage.removeItem('leaderboard_cache_2h');
@@ -228,8 +237,6 @@ export function useAuth() {
       await AsyncStorage.removeItem('leaderboard_cache_4h');
       await AsyncStorage.removeItem('leaderboard_cache_4hp');
       await AsyncStorage.removeItem('leaderboard_cache_4hk');
-      await AsyncStorage.removeItem(GUEST_PROFILE_KEY);
-      await AsyncStorage.removeItem(GUEST_GAME_PROGRESS_KEY);
     } catch (error) {
       debugLog('logout', 'Storage clear error', error);
     }

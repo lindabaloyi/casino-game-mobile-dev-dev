@@ -112,22 +112,46 @@ function validateAvatar(avatar: string): { valid: boolean; error?: string } {
 }
 
 async function checkAuthState(): Promise<{ authenticated: boolean; user?: any }> {
+  let token: string | null = null;
+
   try {
+    token = await AsyncStorage.getItem('casino_auth_token');
+
+    if (!token) {
+      return { authenticated: false };
+    }
+
     const response = await fetch(`${SERVER_URL}/api/auth/me`, {
       method: 'GET',
+      headers: { Authorization: `Bearer ${token}` },
       credentials: 'include',
     });
-    
+
+    console.info('[ProfileAuthDebug] /api/auth/me', {
+      tokenPresent: true,
+      status: response.status,
+    });
+
     if (response.ok) {
       const data = await response.json();
       return { authenticated: true, user: data.user };
     }
-    return { authenticated: false };
-  } catch {
-    return { authenticated: false };
+
+    if (response.status === 401) {
+      await AsyncStorage.removeItem('casino_auth_token');
+      return { authenticated: false };
+    }
+
+    // A server error does not prove the session is invalid.
+    return { authenticated: true };
+  } catch (error) {
+    console.error('[ProfileAuthDebug] Auth check failed:', error);
+
+    // Do not route an existing-token account into guest storage
+    // merely because the network is unavailable.
+    return { authenticated: Boolean(token) };
   }
 }
-
 // API helper with retry logic
 // Authentication is now handled via HTTP-only cookies
 async function apiCall<T>(
@@ -136,20 +160,24 @@ async function apiCall<T>(
   retries = 3,
   retryDelay = 1000
 ): Promise<T> {
+  const token = await AsyncStorage.getItem('casino_auth_token');
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
     ...options.headers,
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
   
   let lastError: Error | null = null;
   
 for (let attempt = 1; attempt <= retries; attempt++) {
       try {
-        const response = await fetch(`${SERVER_URL}${endpoint}`, {
+        console.info('[ProfileAuthDebug] API request', { endpoint, tokenPresent: Boolean(token), attempt });
+const response = await fetch(`${SERVER_URL}${endpoint}`, {
           ...options,
           headers,
           credentials: 'include',
         });
+        console.info('[ProfileAuthDebug] API response', { endpoint, status: response.status, attempt });
       
       if (!response.ok) {
         if (response.status === 401) {
@@ -168,6 +196,7 @@ for (let attempt = 1; attempt <= retries; attempt++) {
       return data;
     } catch (error: any) {
       lastError = error;
+      console.error('[ProfileAuthDebug] API request failed', { endpoint, attempt, error: error instanceof Error ? error.message : String(error) });
       
       // Don't retry on auth or conflict errors
       if (error.message === 'AUTH_REQUIRED' || error.message === 'CONFLICT') {
@@ -204,8 +233,12 @@ export function usePlayerProfile(): UsePlayerProfileResult {
    * - Guest mode: Write to guest_profile
    * - Auth mode: Write to player_profile (cache)
    */
-  const saveProfile = useCallback(async (newProfile: PlayerProfile) => {
-    const { authenticated: isAuth } = await checkAuthState();
+  const saveProfile = useCallback(async (
+    newProfile: PlayerProfile,
+    authenticatedOverride?: boolean
+  ) => {
+    const isAuth = authenticatedOverride ??
+      (await checkAuthState()).authenticated;
     const storageKey = isAuth ? STORAGE_KEY : GUEST_PROFILE_KEY;
 
     const toSave = {
@@ -216,10 +249,6 @@ export function usePlayerProfile(): UsePlayerProfileResult {
     await AsyncStorage.setItem(storageKey, JSON.stringify(toSave));
     setProfile(toSave);
   }, []);
-
-/**
-    * Sync with server to get latest profile data
-    */
   const syncWithServer = useCallback(async () => {
     setIsSyncing(true);
     setSyncStatus('syncing');
@@ -312,7 +341,7 @@ export function usePlayerProfile(): UsePlayerProfileResult {
     try {
       // Optimistic update
       const newProfile = { ...profileRef.current, username: trimmed };
-      await saveProfile(newProfile);
+      await saveProfile(newProfile, isAuth);
       
       // Sync with server
       if (isAuth) {
@@ -328,7 +357,7 @@ export function usePlayerProfile(): UsePlayerProfileResult {
         
         if (!response.success) {
           // Rollback on server error
-          await loadProfile(); // Reload from server
+          // Keep the local edit instead of replacing it with stale profile data.
           setError(response.error || 'Failed to update username');
           return false;
         }
@@ -338,7 +367,7 @@ export function usePlayerProfile(): UsePlayerProfileResult {
       return true;
     } catch (error: any) {
       // Rollback on error
-      await loadProfile();
+      // Keep the local edit instead of replacing it with stale profile data.
       
       if (error.message === 'CONFLICT') {
         setError('Username is already taken');
@@ -365,7 +394,7 @@ export function usePlayerProfile(): UsePlayerProfileResult {
     try {
       // Optimistic update
       const newProfile = { ...profileRef.current, avatar };
-      await saveProfile(newProfile);
+      await saveProfile(newProfile, isAuth);
       
       // Sync with server
       if (isAuth) {
@@ -380,7 +409,7 @@ export function usePlayerProfile(): UsePlayerProfileResult {
         );
         
         if (!response.success) {
-          await loadProfile();
+          // Keep the local edit instead of replacing it with stale profile data.
           setError(response.error || 'Failed to update avatar');
           return false;
         }
@@ -390,7 +419,7 @@ export function usePlayerProfile(): UsePlayerProfileResult {
       return true;
     } catch {
       // Rollback on error
-      await loadProfile();
+      // Keep the local edit instead of replacing it with stale profile data.
       setError('Failed to update avatar');
       return false;
     }
@@ -489,18 +518,6 @@ export function usePlayerProfile(): UsePlayerProfileResult {
     loadProfile();
   }, [loadProfile, saveProfile]);
 
-  // Clear local profile when user logs out.
-  useEffect(() => {
-    const checkAuthChange = async () => {
-      const { authenticated: isAuth } = await checkAuthState();
-      if (!isAuth) {
-        await AsyncStorage.removeItem(STORAGE_KEY);
-        setProfile(DEFAULT_PROFILE);
-        setIsLoading(false);
-      }
-    };
-    checkAuthChange();
-  }, []);
   return {
     profile,
     isLoading,

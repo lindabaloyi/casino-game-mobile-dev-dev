@@ -50,7 +50,7 @@ export default function ProfileScreen() {
   const statValueSize = Math.round(22 * scaleFactor);
   
   const router = useRouter();
-  const { profile, updateUsername, updateAvatar, resetStats, isLoading: localLoading, error: localError, forceRefresh } = usePlayerProfile();
+  const { profile, updateUsername, updateAvatar, resetStats, isLoading: localLoading, error: localError } = usePlayerProfile();
   const { profileData, isLoading: serverLoading, isRefreshing, error: serverError, refresh, forceRefresh: serverForceRefresh, hasData: serverHasData } = useServerProfile();
   const { isAuthenticated } = useAuth();
   const [refreshing, setRefreshing] = useState(false);
@@ -58,19 +58,19 @@ export default function ProfileScreen() {
   const [isSavingAvatar, setIsSavingAvatar] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  // Force refresh on mount to get latest data from database
+  // Refresh server-backed profile data only for authenticated players.
   useEffect(() => {
-    // Call both refresh functions - they handle auth checks internally
-    forceRefresh().catch(() => {});
+    if (!isAuthenticated) return;
     serverForceRefresh().catch(() => {});
-  }, [forceRefresh, serverForceRefresh]);
+  }, [isAuthenticated, serverForceRefresh]);
 
-  // Combined loading state - show loading if either source is loading
-  const isLoading = localLoading || serverLoading;
-  
-  // Combined error - prefer server error over local error
-  // Show "not logged in" message if no auth and no server data
-  const error = serverError || localError || (!isAuthenticated && !serverHasData ? 'Please log in to see your profile data' : null);
+  const isLoading = isAuthenticated
+    ? localLoading || serverLoading
+    : localLoading;
+
+  const error = isAuthenticated
+    ? serverError || localError
+    : localError;
 
   // Use server data if available, otherwise fall back to local
   const serverData = serverHasData && profileData ? {
@@ -81,13 +81,18 @@ export default function ProfileScreen() {
     totalGames: profileData.stats?.totalGames,
   } : null;
   
-  // Prefer server data when available
-  const displayProfile = serverData ? serverData : profile;
+  // Guests always use their local profile; accounts can use server data.
+  const displayProfile = isAuthenticated && serverData ? serverData : profile;
 
   const handleRefresh = async () => {
+    if (!isAuthenticated) return;
+
     setRefreshing(true);
-    await refresh();
-    setRefreshing(false);
+    try {
+      await refresh();
+    } finally {
+      setRefreshing(false);
+    }
   };
   
   const [isEditingName, setIsEditingName] = useState(false);
@@ -104,9 +109,9 @@ export default function ProfileScreen() {
       try {
         const success = await updateUsername(newUsername.trim());
         if (success) {
-          // Refresh both caches after successful update
-          await forceRefresh();
-          await serverForceRefresh();
+          if (isAuthenticated) {
+            await serverForceRefresh();
+          }
         } else {
           setSaveError('Failed to save username. Please try again.');
         }
@@ -125,10 +130,10 @@ export default function ProfileScreen() {
     try {
       const success = await updateAvatar(avatarId);
       if (success) {
-        // Refresh both caches after successful update
-        await forceRefresh();
-        await serverForceRefresh();
-      } else {
+          if (isAuthenticated) {
+            await serverForceRefresh();
+          }
+        } else {
         setSaveError('Failed to save avatar. Please try again.');
       }
     } catch (error) {
@@ -141,8 +146,8 @@ export default function ProfileScreen() {
 
   const handleResetStats = async () => {
     const success = await resetStats();
-    if (success) {
-      refresh();
+    if (success && isAuthenticated) {
+      await serverForceRefresh();
     }
     setShowResetConfirm(false);
   };
