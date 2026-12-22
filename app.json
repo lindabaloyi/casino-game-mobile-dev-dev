@@ -3,7 +3,6 @@
     "name": "casino-mobile",
     "slug": "casino-mobile",
     "version": "1.0.0",
-    "jsEngine": "hermes",
     "orientation": "landscape",
     "platforms": [
       "ios",
@@ -13,7 +12,6 @@
     "icon": "./assets/images/icon.png",
     "scheme": "casinomobile",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": false,
     "ios": {
       "supportsTablet": true
     },
@@ -24,7 +22,6 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "edgeToEdgeEnabled": false,
       "predictiveBackGestureEnabled": false,
       "package": "com.anonymous.casinomobile",
       "versionCode": 1
@@ -50,14 +47,12 @@
       [
         "expo-navigation-bar",
         {
-          "backgroundColor": "#0f4d0f",
-          "borderColor": "#0f4d0f",
-          "position": "absolute",
-          "visibility": "hidden",
-          "barStyle": "dark-content"
+          "hidden": true,
+          "style": "dark"
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": true,

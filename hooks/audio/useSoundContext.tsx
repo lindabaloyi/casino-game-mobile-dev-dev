@@ -1,22 +1,29 @@
 /**
  * SoundContext
- * Provides global sound management including background music that persists
- * across navigation. Wraps the entire app to ensure continuous playback.
- * 
- * Volume Configuration:
- * - BASE_VOLUME: 0.3 (default background music volume)
- * - IN_GAME_VOLUME_SCALE: 0.33 (1/3 volume when in-game)
+ * Provides global background music controls across navigation.
+ *
+ * BASE_VOLUME: 0.3
+ * IN_GAME_VOLUME_SCALE: 0.33
  */
 
-import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
-import { Audio } from 'expo-av';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useCallback,
+} from 'react';
+import {
+  AudioPlayer,
+  createAudioPlayer,
+  setAudioModeAsync,
+} from 'expo-audio';
 
-// Sound file path
 const BACKGROUND_MUSIC = require('../../assets/sound effects/background sound official.m4a');
 
-// Volume configuration - easy to adjust
-const BASE_VOLUME = 0.3;  // Default background music volume
-const IN_GAME_VOLUME_SCALE = 0.33;  // 1/3 volume when in-game
+const BASE_VOLUME = 0.3;
+const IN_GAME_VOLUME_SCALE = 0.33;
 
 interface SoundContextValue {
   isMusicPlaying: boolean;
@@ -32,9 +39,11 @@ const SoundContext = createContext<SoundContextValue | null>(null);
 
 export function useSoundContext() {
   const context = useContext(SoundContext);
+
   if (!context) {
     throw new Error('useSoundContext must be used within SoundProvider');
   }
+
   return context;
 }
 
@@ -43,97 +52,110 @@ interface SoundProviderProps {
 }
 
 export function SoundProvider({ children }: SoundProviderProps) {
-  const backgroundMusicRef = useRef<Audio.Sound | null>(null);
+  const backgroundMusicRef = useRef<AudioPlayer | null>(null);
   const isLoadedRef = useRef(false);
+
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
-  const [isMusicMuted, setIsMusicMuted] = useState(true);  // Muted by default
+  const [isMusicMuted, setIsMusicMuted] = useState(true);
   const [isInGame, setIsInGame] = useState(false);
 
-  // Load and start background music
   const startMusic = useCallback(async () => {
     if (isLoadedRef.current) {
       return;
     }
 
     try {
-      const { sound } = await Audio.Sound.createAsync(
-        BACKGROUND_MUSIC,
-        { 
-          volume: 0,  // Start muted - user can unmute via toggle
-          isLooping: true,
-          shouldPlay: true
-        }
-      );
-      backgroundMusicRef.current = sound;
+      await setAudioModeAsync({
+        playsInSilentMode: true,
+        interruptionMode: 'mixWithOthers',
+      });
+
+      if (isLoadedRef.current) {
+        return;
+      }
+
+      const player = createAudioPlayer(BACKGROUND_MUSIC);
+      player.loop = true;
+      player.volume = isMusicMuted
+        ? 0
+        : BASE_VOLUME * (isInGame ? IN_GAME_VOLUME_SCALE : 1);
+
+      backgroundMusicRef.current = player;
       isLoadedRef.current = true;
+
+      player.play();
       setIsMusicPlaying(true);
     } catch (error) {
-      console.error('[SoundContext] Error loading background music:', error);
+      console.error('[SoundContext] Error starting background music:', error);
     }
-  }, []);
+  }, [isMusicMuted, isInGame]);
 
-  // Auto-start background music - DISABLED
-  // To enable, uncomment the startMusic() call below
-  // startMusic();
-
-  // Stop and unload background music
   const stopMusic = useCallback(async () => {
-    if (!isLoadedRef.current || !backgroundMusicRef.current) {
+    const player = backgroundMusicRef.current;
+
+    if (!player) {
+      isLoadedRef.current = false;
+      setIsMusicPlaying(false);
       return;
     }
 
+    backgroundMusicRef.current = null;
+    isLoadedRef.current = false;
+    setIsMusicPlaying(false);
+
     try {
-      await backgroundMusicRef.current.stopAsync();
-      await backgroundMusicRef.current.unloadAsync();
-      backgroundMusicRef.current = null;
-      isLoadedRef.current = false;
-      setIsMusicPlaying(false);
+      player.pause();
+      player.remove();
     } catch (error) {
       console.error('[SoundContext] Error stopping background music:', error);
     }
   }, []);
 
-  // Set in-game mode (reduces background music to 1/3)
-  const setInGameMode = useCallback(async (inGame: boolean) => {
-    setIsInGame(inGame);
-    
-    if (!isLoadedRef.current || !backgroundMusicRef.current) {
-      return;
-    }
+  const setInGameMode = useCallback(
+    (inGame: boolean) => {
+      setIsInGame(inGame);
 
-    try {
-      const newVolume = inGame ? BASE_VOLUME * IN_GAME_VOLUME_SCALE : BASE_VOLUME;
-      await backgroundMusicRef.current.setVolumeAsync(newVolume);
-    } catch (error) {
-      console.error('[SoundContext] Error setting in-game mode:', error);
-    }
-  }, []);
+      const player = backgroundMusicRef.current;
+      if (!isLoadedRef.current || !player) return;
 
-  // Toggle mute/unmute
-  const toggleMusicMute = useCallback(async () => {
-    if (!isLoadedRef.current || !backgroundMusicRef.current) {
-      return;
-    }
+      player.volume = isMusicMuted
+        ? 0
+        : BASE_VOLUME * (inGame ? IN_GAME_VOLUME_SCALE : 1);
+    },
+    [isMusicMuted]
+  );
 
-    try {
-      const newMuted = !isMusicMuted;
-      const newVolume = newMuted ? 0 : (isInGame ? BASE_VOLUME * IN_GAME_VOLUME_SCALE : BASE_VOLUME);
-      await backgroundMusicRef.current.setVolumeAsync(newVolume);
-      setIsMusicMuted(newMuted);
-    } catch (error) {
-      console.error('[SoundContext] Error toggling mute:', error);
-    }
+  const toggleMusicMute = useCallback(() => {
+    const newMuted = !isMusicMuted;
+    setIsMusicMuted(newMuted);
+
+    const player = backgroundMusicRef.current;
+    if (!isLoadedRef.current || !player) return;
+
+    player.volume = newMuted
+      ? 0
+      : BASE_VOLUME * (isInGame ? IN_GAME_VOLUME_SCALE : 1);
   }, [isMusicMuted, isInGame]);
+
   useEffect(() => {
     return () => {
-      if (backgroundMusicRef.current) {
-        backgroundMusicRef.current.unloadAsync();
+      const player = backgroundMusicRef.current;
+      backgroundMusicRef.current = null;
+      isLoadedRef.current = false;
+
+      if (player) {
+        try {
+          player.pause();
+          player.remove();
+        } catch (error) {
+          console.error('[SoundContext] Error cleaning up music:', error);
+        }
       }
     };
   }, []);
 
   return (
-    <SoundContext.Provider 
+    <SoundContext.Provider
       value={{
         isMusicPlaying,
         isMusicMuted,

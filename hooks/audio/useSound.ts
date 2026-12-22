@@ -1,21 +1,23 @@
 /**
  * useSound Hook
- * Provides sound effects playback for the casino game.
- * Uses expo-av for audio playback.
+ * Provides gameplay sound effects using expo-audio.
  */
 
-import { useCallback, useRef, useEffect } from 'react';
-import { Audio } from 'expo-av';
+import { useCallback, useEffect, useRef } from 'react';
+import {
+  AudioPlayer,
+  createAudioPlayer,
+  setAudioModeAsync,
+} from 'expo-audio';
 
 interface SoundObjects {
-  cardContact: Audio.Sound | null;
-  capture: Audio.Sound | null;
-  trail: Audio.Sound | null;
-  button: Audio.Sound | null;
-  shiya: Audio.Sound | null;
+  cardContact: AudioPlayer | null;
+  capture: AudioPlayer | null;
+  trail: AudioPlayer | null;
+  button: AudioPlayer | null;
+  shiya: AudioPlayer | null;
 }
 
-// Sound file paths
 const CARD_CONTACT_SOUND = require('../../assets/sound effects/card contact sound effect.mp3');
 const CAPTURE_SOUND = require('../../assets/sound effects/capture sound effect.mp3');
 const TRAIL_SOUND = require('../../assets/sound effects/trailing sound effect.mp3');
@@ -33,196 +35,138 @@ export function useSound() {
 
   const isLoadedRef = useRef(false);
 
-  // Load all sound files on mount
   useEffect(() => {
+    let disposed = false;
+
     const loadSounds = async () => {
+      const created: AudioPlayer[] = [];
+
       try {
-        // Configure audio mode for game sounds
-        await Audio.setAudioModeAsync({
-          playsInSilentModeIOS: true,
-          staysActiveInBackground: false,
-          shouldDuckAndroid: true,
+        await setAudioModeAsync({
+          playsInSilentMode: true,
+          interruptionMode: 'mixWithOthers',
         });
 
-        // Load card contact sound
-        const { sound: cardContactSound } = await Audio.Sound.createAsync(
-          CARD_CONTACT_SOUND,
-          { volume: 0.5, shouldPlay: false }
-        );
-        soundsRef.current.cardContact = cardContactSound;
+        if (disposed) return;
 
-        // Load capture sound
-        const { sound: captureSound } = await Audio.Sound.createAsync(
-          CAPTURE_SOUND,
-          { volume: 0.7, shouldPlay: false }
-        );
-        soundsRef.current.capture = captureSound;
+        const cardContact = createAudioPlayer(CARD_CONTACT_SOUND);
+        created.push(cardContact);
+        cardContact.volume = 0.5;
 
-        // Load trail sound
-        const { sound: trailSound } = await Audio.Sound.createAsync(
-          TRAIL_SOUND,
-          { volume: 0.6, shouldPlay: false }
-        );
-        soundsRef.current.trail = trailSound;
+        const capture = createAudioPlayer(CAPTURE_SOUND);
+        created.push(capture);
+        capture.volume = 0.7;
 
-        // Load button sound
-        const { sound: buttonSound } = await Audio.Sound.createAsync(
-          BUTTON_SOUND,
-          { volume: 0.5, shouldPlay: false }
-        );
-        soundsRef.current.button = buttonSound;
+        const trail = createAudioPlayer(TRAIL_SOUND);
+        created.push(trail);
+        trail.volume = 0.6;
 
-        // Load shiya sound
-        const { sound: shiyaSound } = await Audio.Sound.createAsync(
-          SHIYA_SOUND,
-          { volume: 0.7, shouldPlay: false }
-        );
-        soundsRef.current.shiya = shiyaSound;
+        const button = createAudioPlayer(BUTTON_SOUND);
+        created.push(button);
+        button.volume = 0.5;
+
+        const shiya = createAudioPlayer(SHIYA_SOUND);
+        created.push(shiya);
+        shiya.volume = 0.7;
+
+        if (disposed) {
+          created.forEach(player => player.remove());
+          return;
+        }
+
+        soundsRef.current = {
+          cardContact,
+          capture,
+          trail,
+          button,
+          shiya,
+        };
 
         isLoadedRef.current = true;
       } catch (error) {
+        created.forEach(player => player.remove());
         console.error('[useSound] Error loading sounds:', error);
       }
     };
 
-    loadSounds();
-
-    // Cleanup on unmount
-    const loadedSounds = soundsRef.current;
+    void loadSounds();
 
     return () => {
-      const cleanup = async () => {
-        try {
-          await Promise.all(
-            Object.values(loadedSounds).map(sound => sound?.unloadAsync())
-          );
-        } catch (error) {
-          console.error('[useSound] Error cleaning up sounds:', error);
-        }
+      disposed = true;
+      isLoadedRef.current = false;
+
+      const sounds = Object.values(soundsRef.current);
+      soundsRef.current = {
+        cardContact: null,
+        capture: null,
+        trail: null,
+        button: null,
+        shiya: null,
       };
-      cleanup();
+
+      sounds.forEach(player => {
+        if (player) {
+          try {
+            player.remove();
+          } catch (error) {
+            console.error('[useSound] Error cleaning up sound:', error);
+          }
+        }
+      });
     };
   }, []);
 
-  // Helper to verify sound is loaded before playing
-  const verifySound = async (sound: Audio.Sound | null): Promise<boolean> => {
-    if (!sound) return false;
-    try {
-      const status = await sound.getStatusAsync();
-      return status.isLoaded === true;
-    } catch {
-      return false;
-    }
-  };
+  const playSound = useCallback(
+    async (key: keyof SoundObjects, playbackRate = 1) => {
+      const player = soundsRef.current[key];
 
-  // Play card contact sound
-  const playCardContact = useCallback(async () => {
-    const sound = soundsRef.current.cardContact;
-    if (!isLoadedRef.current || !sound) {
-      return;
-    }
-
-    try {
-      if (!(await verifySound(sound))) {
+      if (!isLoadedRef.current || !player || !player.isLoaded) {
         return;
       }
-      await sound.setPositionAsync(0);
-      await sound.playAsync();
-    } catch (error) {
-      console.error('[useSound] Error playing card contact sound:', error);
-    }
-  }, []);
 
-  // Play capture sound
-  const playCapture = useCallback(async () => {
-    const sound = soundsRef.current.capture;
-    if (!isLoadedRef.current || !sound) {
-      return;
-    }
+      try {
+        if (key === 'trail') {
+          player.setPlaybackRate(playbackRate, 'medium');
+        }
 
-    try {
-      if (!(await verifySound(sound))) {
-        return;
+        await player.seekTo(0);
+        player.play();
+      } catch (error) {
+        console.error(`[useSound] Error playing ${key} sound:`, error);
       }
-      await sound.setPositionAsync(0);
-      await sound.playAsync();
-    } catch (error) {
-      console.error('[useSound] Error playing capture sound:', error);
-    }
-  }, []);
+    },
+    []
+  );
 
-  // Play trail sound at 2x speed
-  const playTrail = useCallback(async () => {
-    const sound = soundsRef.current.trail;
-    if (!isLoadedRef.current || !sound) {
-      return;
-    }
+  const playCardContact = useCallback(
+    () => playSound('cardContact'),
+    [playSound]
+  );
 
-    try {
-      if (!(await verifySound(sound))) {
-        return;
-      }
-      await sound.setPositionAsync(0);
-      await sound.setRateAsync(2.0, true);
-      await sound.playAsync();
-    } catch (error) {
-      console.error('[useSound] Error playing trail sound:', error);
-    }
-  }, []);
+  const playCapture = useCallback(
+    () => playSound('capture'),
+    [playSound]
+  );
 
-  // Play table card drag sound (for dragging loose cards on table)
-  const playTableCardDrag = useCallback(async () => {
-    const sound = soundsRef.current.cardContact;
-    if (!isLoadedRef.current || !sound) {
-      return;
-    }
+  const playTrail = useCallback(
+    () => playSound('trail', 2),
+    [playSound]
+  );
 
-    try {
-      if (!(await verifySound(sound))) {
-        return;
-      }
-      await sound.setPositionAsync(0);
-      await sound.playAsync();
-    } catch (error) {
-      console.error('[useSound] Error playing table card drag sound:', error);
-    }
-  }, []);
+  const playTableCardDrag = useCallback(
+    () => playSound('cardContact'),
+    [playSound]
+  );
 
-  // Play button click sound
-  const playButton = useCallback(async () => {
-    const sound = soundsRef.current.button;
-    if (!isLoadedRef.current || !sound) {
-      return;
-    }
+  const playButton = useCallback(
+    () => playSound('button'),
+    [playSound]
+  );
 
-    try {
-      if (!(await verifySound(sound))) {
-        return;
-      }
-      await sound.setPositionAsync(0);
-      await sound.playAsync();
-    } catch (error) {
-      console.error('[useSound] Error playing button sound:', error);
-    }
-  }, []);
-
-  // Play shiya sound
-  const playShiya = useCallback(async () => {
-    const sound = soundsRef.current.shiya;
-    if (!isLoadedRef.current || !sound) {
-      return;
-    }
-
-    try {
-      if (!(await verifySound(sound))) {
-        return;
-      }
-      await sound.setPositionAsync(0);
-      await sound.playAsync();
-    } catch (error) {
-      console.error('[useSound] Error playing shiya sound:', error);
-    }
-  }, []);
+  const playShiya = useCallback(
+    () => playSound('shiya'),
+    [playSound]
+  );
 
   return {
     playCardContact,
