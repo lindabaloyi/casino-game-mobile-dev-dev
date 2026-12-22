@@ -6,7 +6,6 @@
 
 const PlayerProfile = require('../../models/PlayerProfile');
 const { createBroadcastHelpers } = require('./broadcast');
-const TournamentCoordinator = require('../../services/TournamentCoordinator');
 
 function attachSocketHandlers(socket, services) {
   const {
@@ -18,14 +17,11 @@ function attachSocketHandlers(socket, services) {
     io
   } = services;
 
-  const tournamentCoordinator =
-    coordinator?.tournamentCoordinator ||
-    new TournamentCoordinator(
-      gameManager,
-      unifiedMatchmaking,
-      broadcaster,
-      io
-    );
+  const tournamentCoordinator = coordinator?.tournamentCoordinator;
+
+  if (!tournamentCoordinator) {
+    throw new Error('TournamentCoordinator is missing from GameCoordinatorService');
+  }
 
   const {
     broadcastTwoHandsWaiting,
@@ -314,7 +310,7 @@ function attachSocketHandlers(socket, services) {
       gameState.tournamentId = `tournament-${Date.now()}`;
       gameState.tournamentPhase = 'QUALIFYING';
       gameState.tournamentHand = 1;
-      gameState.totalHands = 4;
+      gameState.totalHands = 1;
       gameState.tournamentScores = {};
       gameState.qualifiedPlayers = [];
       gameState.playerStatuses = {};
@@ -349,16 +345,12 @@ function attachSocketHandlers(socket, services) {
           tournamentPhase: gameState.tournamentPhase,
           tournamentHand: gameState.tournamentHand,
           totalHands: gameState.totalHands,
-          message: 'Hand 1 of 4 - QUALIFYING'
+          message: 'Qualifying - Game 1 of 1'
         });
       }
 
       // Register tournament with coordinator for hand tracking.
-      tournamentCoordinator.registerExistingGameAsTournament(
-        gameState,
-        players,
-        io
-      );
+      tournamentCoordinator.registerExistingGameAsTournament(gameState, players, io, gameId);
 
     } else {
       await broadcastQueueState('four-hands');
@@ -810,3 +802,6 @@ function attachSocketHandlers(socket, services) {
 }
 
 module.exports = { attachSocketHandlers };
+
+
+

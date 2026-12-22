@@ -16,8 +16,9 @@
 const RoundValidator = require('../game/utils/RoundValidator');
 const { allPlayersTurnEnded, resetTurnFlags, startPlayerTurn, forceEndTurn, finalizeGame } = require('../../../shared/game');
 const scoring = require('../../../shared/game/scoring');
-const TournamentCoordinator = require('./TournamentCoordinator');
+const TournamentCoordinator = require('../tournament/TournamentCoordinator');
 const GamePersistenceService = require('./GamePersistenceService');
+const GameFinalizationService = require('./GameFinalizationService');
 const GameStats = require('../models/GameStats');
 const { createActionRouter } = require('../../../shared/game/ActionRouter');
 
@@ -31,6 +32,34 @@ class GameCoordinatorService {
     
     this.persistence = new GamePersistenceService();
     this.tournamentCoordinator = new TournamentCoordinator(gameManager, unifiedMatchmaking, broadcaster, io);
+    this.finalizationService = new GameFinalizationService(
+      gameManager,
+      this.persistence,
+      broadcaster,
+      unifiedMatchmaking
+    );
+
+    this.finalizationService.setCompletionHandler((gameId, finalizedState) => {
+      if (finalizedState.tournamentMode !== 'knockout') return;
+
+      const result = this.tournamentCoordinator.handlePhaseGameCompleted(
+        gameId,
+        finalizedState
+      );
+
+      console.log('[TOURNAMENT][COMPLETION]', {
+        gameId,
+        phase: finalizedState.tournamentPhase,
+        processed: result?.processed,
+        tiePending: result?.tiePending,
+        nextPhase: result?.nextPhase,
+        nextGameId: result?.nextGameId,
+        winner: result?.winner?.id,
+        reason: result?.reason
+      });
+
+      return result;
+    });
   }
 
   // ── Helpers ─────────────────────────────────────────────────────────────
@@ -110,25 +139,20 @@ try {
         }
       }
 
+      
+      
+      // All game-over events use the shared finalization path.
       if (newState.gameOver) {
-        this.gameManager.saveGameState(gameId, newState);
-      }
-      
-      
-      // KISS: If game is marked as over (e.g., disqualification), broadcast game-over immediately
-      if (
-        newState.gameOver &&
-        !this.tournamentCoordinator.isTournamentActive(newState)
-      ) {
-        console.log(`[Coordinator] Game over triggered by action, broadcasting game-over`);
-        this.broadcaster.broadcastToGame(gameId, 'game-over', {
-          gameOver: true,
-          reason: 'disqualification',
-          playerIndex: playerIndex,
-        }, this.unifiedMatchmaking);
+        this._handleGameOver(
+          gameId,
+          newState,
+          isPartyGame,
+          false,
+          { reason: 'disqualification', playerIndex }
+        );
         return;
       }
-      
+
       if (allPlayersTurnEnded(newState)) {
         const playerCount = newState.playerCount || 2;
         let allHandsEmpty = true;
@@ -177,50 +201,42 @@ try {
   }
 
   _handleRoundEnd(gameId, newState, isPartyGame, lastAction, roundCheck) {
-    console.log(`[ROUND_END] Game ${gameId} ended. tournamentMode=${newState.tournamentMode}, phase=${newState.tournamentPhase}, hand=${newState.tournamentHand}`);
-    
+    console.log(
+      `[ROUND_END] Game ${gameId} ended. ` +
+      `tournamentMode=${newState.tournamentMode}, ` +
+      `phase=${newState.tournamentPhase}, hand=${newState.tournamentHand}`
+    );
+
+    scoring.updateScores(newState);
+    const gameOverCheck = RoundValidator.checkGameOver(newState);
+
+
+    // Handle round completion independently of tournament progression.
     const summary = RoundValidator.getRoundSummary(newState);
+
     this.broadcaster.broadcastToGame(gameId, 'round-end', {
       round: newState.round,
       reason: roundCheck?.reason || 'unknown',
       summary,
     }, this.unifiedMatchmaking);
 
-    scoring.updateScores(newState);
-    const gameOverCheck = RoundValidator.checkGameOver(newState);
-    
-    // For tournament mode: call coordinator to accumulate scores, then emit game-over via _handleGameOver
-    if (this.tournamentCoordinator.isTournamentActive(newState)) {
-      console.log(`[ROUND_END] Tournament mode - calling coordinator for score accumulation`);
-      const result = this.tournamentCoordinator.handleRoundEnd(newState, gameId, lastAction);
-      
-      // A completed hand does not necessarily mean the tournament is over.
-      if (result.state.tournamentPhase === 'COMPLETED') {
-        console.log(`[ROUND_END] Tournament completed; emitting final game-over`);
-        this._handleGameOver(gameId, result.state, isPartyGame, false);
-        return;
-      }
-
-      // Keep the tournament active between hands.
-      result.state.gameOver = false;
-      this.gameManager.saveGameState(gameId, result.state);
-      this.broadcaster.broadcastGameUpdate(gameId, result.state, this.unifiedMatchmaking);
-      return;    }
-
-    // Non-tournament game over handling
     if (gameOverCheck.gameOver) {
       this._handleGameOver(gameId, newState, isPartyGame, false);
     } else {
       const nextState = RoundValidator.prepareNextRound(newState);
+
       if (nextState) {
         this.gameManager.saveGameState(gameId, nextState);
-        this.broadcaster.broadcastGameUpdate(gameId, nextState, this.unifiedMatchmaking);
+        this.broadcaster.broadcastGameUpdate(
+          gameId,
+          nextState,
+          this.unifiedMatchmaking
+        );
       } else {
         this._handleGameOver(gameId, newState, isPartyGame, true);
       }
     }
   }
-
   // ── Drag handlers ─────────────────────────────────────────────────────────────
 
   handleDragStart(socket, data) {
@@ -325,99 +341,14 @@ try {
 
   // ── Game Over ─────────────────────────────────────────────────────────────
 
-  _handleGameOver(gameId, finalState, isPartyGame, forceFinalize) {
-    const finalizedState = forceFinalize ? finalizeGame(finalState) : finalState;
-    
-    scoring.updateScores(finalizedState);
-    
-    const finalScores = finalizedState.scores || [0, 0];
-    const playerCount = finalizedState.playerCount || 2;
-    
-    // Determine gameType for scoring (three-hands uses different scoring)
-    const gameType = playerCount === 3 ? 'three-hands' : playerCount === 4 && finalizedState.players.some(p => p.team) ? 'party' : 'standard';
-    
-    const capturedCards = [];
-    const scoreBreakdowns = [];
-    const tableCardsRemaining = finalizedState.tableCards?.length || 0;
-    const deckRemaining = finalizedState.deck?.length || 0;
-    
-    const isPartyMode = playerCount === 4 && finalizedState.players.some(p => p.team);
-    const teamScoreBreakdowns = isPartyMode && playerCount === 4 
-      ? scoring.getTeamScoreBreakdown(finalizedState.players)
-      : null;
-    
-    const isTournamentMode = finalizedState.tournamentMode === 'knockout';
-    const playerStatuses = finalizedState.playerStatuses || null;
-    const qualifiedPlayers = finalizedState.qualifiedPlayers || null;
-    
-    // Calculate rankings for tournament tie-breaking display
-    const rankings = isTournamentMode ? scoring.getRankings(finalizedState) : [];
-    const rankingsWithDetails = rankings.map((idx, rank) => ({
-      rank: rank + 1,
-      playerIndex: idx,
-      userId: finalizedState.players[idx]?.userId,
-      score: finalizedState.scores[idx],
-      spades: scoreBreakdowns[idx]?.spadeCount || 0,
-      cards: scoreBreakdowns[idx]?.totalCards || 0,
-    }));
-    
-    // Determine tie-break reason
-    let tieBreakReason = null;
-    if (isTournamentMode && rankings.length > 1) {
-      const topScore = finalizedState.scores[rankings[0]];
-      const secondScore = finalizedState.scores[rankings[1]];
-      if (topScore === secondScore) {
-        const topSpades = scoreBreakdowns[rankings[0]]?.spadeCount || 0;
-        const secondSpades = scoreBreakdowns[rankings[1]]?.spadeCount || 0;
-        if (topSpades !== secondSpades) {
-          tieBreakReason = `Tied on score (${topScore}), broken by spades: ${topSpades} vs ${secondSpades}`;
-        } else {
-          const topCards = scoreBreakdowns[rankings[0]]?.totalCards || 0;
-          const secondCards = scoreBreakdowns[rankings[1]]?.totalCards || 0;
-          if (topCards !== secondCards) {
-            tieBreakReason = `Tied on score (${topScore}) and spades (${topSpades}), broken by cards: ${topCards} vs ${secondCards}`;
-          }
-        }
-      }
-    }
-    
-    // Previous winner userId for next hand
-    const previousWinner = rankings.length > 0 ? finalizedState.players[rankings[0]]?.userId : null;
-    
-    for (let i = 0; i < playerCount; i++) {
-      capturedCards.push(finalizedState.players[i]?.captures?.length || 0);
-      const captures = finalizedState.players[i]?.captures || [];
-      scoreBreakdowns.push(scoring.getScoreBreakdown(captures, gameType));
-    }
-    
-    finalizedState.gameOver = true;
-    this.gameManager.saveGameState(gameId, finalizedState);
-    
-    this.persistence.saveGame(gameId, finalizedState, isPartyGame);
-    
-    this.broadcaster.broadcastToGame(gameId, 'game-over', {
-      winner: RoundValidator.determineRoundWinner(finalizedState),
-      finalScores,
-      capturedCards,
-      tableCardsRemaining,
-      deckRemaining,
-      scoreBreakdowns,
-      teamScoreBreakdowns,
-      isPartyMode,
-      isTournamentMode,
-      gameType,
-      playerStatuses,
-      qualifiedPlayers,
-      ...(isTournamentMode && {
-        tournamentPhase: finalizedState.tournamentPhase,
-        tournamentHand: finalizedState.tournamentHand,
-        totalHands: finalizedState.totalHands,
-      }),
-      // Tournament ranking data for debug UI
-      rankings: rankings.map(idx => finalizedState.players[idx]?.userId),
-      tieBreakReason,
-      previousWinner,
-    }, this.unifiedMatchmaking);
+  _handleGameOver(gameId, finalState, isPartyGame, forceFinalize, gameOverMetadata = null) {
+    return this.finalizationService.finalize(
+      gameId,
+      finalState,
+      isPartyGame,
+      forceFinalize,
+      gameOverMetadata
+    );
   }
 
   // ── Tournament Game Join ─────────────────────────────────────────────────────────────

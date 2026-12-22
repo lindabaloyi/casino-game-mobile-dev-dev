@@ -106,9 +106,6 @@ export const GameRoomContainer: React.FC<GameRoomContainerProps> = ({
               }
             }))}
           countdownSeconds={tournamentStatus.qualificationCountdown}
-          onCountdownComplete={() => {
-            sendAction({ type: 'advanceFromQualificationReview', payload: {} });
-          }}
         />
         <GameBoard
           gameState={gameState as any}

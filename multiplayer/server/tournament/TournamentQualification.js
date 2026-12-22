@@ -3,11 +3,11 @@
 /**
  * Tournament ranking rules:
  * 1. Higher cumulative points rank first.
- * 2. If points tie, more cards in the capture pile rank first.
- * 3. If both metrics tie, the ranking remains unresolved.
+ * 2. If points tie, more captured spades rank first.
+ * 3. If spades tie, more captured cards rank first.
+ * 4. If all three metrics tie, the ranking remains unresolved.
  *
- * This module deliberately does not use the normal game's spade/hash
- * tie-breakers. Normal game scoring is not modified.
+ * These are tournament ranking rules; normal game scoring is unchanged.
  */
 
 function getPlayerId(player) {
@@ -29,9 +29,22 @@ function getCapturedCards(player) {
     return Number.isFinite(value) ? value : 0;
 }
 
+function getCapturedSpades(player) {
+    const value = Number(
+        player?.cumulativeSpades ??
+        player?.capturedSpades ??
+        player?.captures?.filter(card => card?.suit === '♠').length ??
+        0
+    );
+    return Number.isFinite(value) ? value : 0;
+}
+
 function compareTournamentPlayers(a, b) {
     const pointsDifference = getPoints(b) - getPoints(a);
     if (pointsDifference !== 0) return pointsDifference;
+
+    const spadesDifference = getCapturedSpades(b) - getCapturedSpades(a);
+    if (spadesDifference !== 0) return spadesDifference;
 
     return getCapturedCards(b) - getCapturedCards(a);
 }
@@ -39,6 +52,7 @@ function compareTournamentPlayers(a, b) {
 function sameTournamentRank(a, b) {
     return Boolean(a && b) &&
         getPoints(a) === getPoints(b) &&
+        getCapturedSpades(a) === getCapturedSpades(b) &&
         getCapturedCards(a) === getCapturedCards(b);
 }
 
@@ -108,7 +122,7 @@ function determineQualification(players, phase, config = {}) {
         );
     }
 
-    // Never eliminate a player when the cutoff is tied on BOTH metrics.
+    // Never eliminate a player when the cutoff is tied on all three metrics.
     if (
         rankedPlayers.length > qualifiedCount &&
         sameTournamentRank(
@@ -139,12 +153,25 @@ function determineQualification(players, phase, config = {}) {
 function logQualificationProcess(players, phase, result) {
     console.log(`[TournamentQualification] Phase: ${phase}`);
 
-    for (const player of result.rankedPlayers ?? []) {
-        console.log(
-            `  ${getPlayerId(player)}: points=${getPoints(player)}, ` +
-            `capturedCards=${getCapturedCards(player)}`
-        );
-    }
+    console.log('[TournamentDebug] QUALIFICATION_RESULT');
+    console.log(JSON.stringify({
+        phase,
+        rankedPlayers: (result.rankedPlayers || []).map((player, index) => ({
+            rank: index + 1,
+            id: getPlayerId(player),
+            name: player.name ?? null,
+            points: getPoints(player),
+            capturedSpades: getCapturedSpades(player),
+            capturedCards: getCapturedCards(player),
+            eliminated: player.eliminated === true,
+            status: player.status ?? null
+        })),
+        qualified: (result.qualified || []).map(getPlayerId),
+        eliminated: (result.eliminated || []).map(getPlayerId),
+        nextPhase: result.nextPhase,
+        tiePending: result.tiePending,
+        winner: result.winner ? getPlayerId(result.winner) : null
+    }, null, 2));
 
     if (result.tiePending) {
         console.warn(
@@ -161,6 +188,7 @@ function logQualificationBreakdown(players, phase, result) {
 function resetQualifiedPlayers(players) {
     for (const player of players ?? []) {
         player.cumulativeScore = 0;
+        player.cumulativeSpades = 0;
         player.cumulativeCards = 0;
         player.handsPlayed = 0;
         player.status = 'active';
@@ -188,3 +216,4 @@ module.exports = {
     compareTournamentPlayers,
     sameTournamentRank
 };
+

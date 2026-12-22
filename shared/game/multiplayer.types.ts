@@ -138,6 +138,7 @@ export interface MultiplayerStatePayload {
 }
 
 export interface GameOverData {
+  gameId?: number | string;
   winner: number;
   finalScores: number[];
   capturedCards?: number[];

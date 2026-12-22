@@ -292,6 +292,18 @@ export function useGameStateSync(socket: Socket | null): UseGameStateSyncResult 
     if (!socket) return;
 
     const handleGameOver = (data: GameOverData) => {
+      // Ignore delayed game-over events from a previous game.
+      if (
+        data?.gameId != null &&
+        gameIdRef.current != null &&
+        String(data.gameId) !== String(gameIdRef.current)
+      ) {
+        console.log('[Client] Ignoring stale game-over event', {
+          eventGameId: data.gameId,
+          currentGameId: gameIdRef.current
+        });
+        return;
+      }
       // Extract tournament ranking data from game-over
       setGameOverData(data);
       
